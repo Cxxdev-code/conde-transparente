@@ -1,0 +1,15 @@
+# Segredos (senha do banco) - nunca versionar
+.env
+
+# Java / Maven
+api/target/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# IDEs
+.idea/
+.vscode/
+*.iml
