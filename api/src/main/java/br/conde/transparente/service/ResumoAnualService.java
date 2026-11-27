@@ -6,6 +6,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import br.conde.transparente.model.ResumoAnualEntity;
 import br.conde.transparente.repository.ResumoAnualRepository;
+
 import lombok.RequiredArgsConstructor;
 
 @Service 
@@ -16,13 +17,8 @@ public class ResumoAnualService {
 
 
     public ResumoAnualEntity getResumoAnual(Integer ano) {
-        var resumoAnual = resumoAnualRepository.findById(ano);
-        if (resumoAnual.isEmpty()) {
-            throw new ResponseStatusException(
-                HttpStatus.NOT_FOUND,
-                "Resumo anual não encontrado para o ano: " + ano);
-        }
-        return resumoAnual.get();
+        return resumoAnualRepository.findById(ano)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Resumo anual não encontrado para o ano: " + ano));
     }
 
 }
