@@ -229,7 +229,7 @@ controller → service → repository → banco
 
 | ID | Tarefa | Status |
 |---|---|---|
-| CT-01 | Repositório Git | ⬜ A fazer |
+| CT-01 | Repositório Git | ✅ Pronto |
 | CT-02 | Entidade `ResumoAnual` | ⬜ A fazer |
 | CT-03 | `ResumoAnualRepository` | ⬜ A fazer |
 | CT-04 | `ResumoService` | ⬜ A fazer |
