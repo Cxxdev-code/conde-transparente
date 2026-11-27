@@ -230,9 +230,9 @@ controller → service → repository → banco
 | ID | Tarefa | Status |
 |---|---|---|
 | CT-01 | Repositório Git | ✅ Pronto |
-| CT-02 | Entidade `ResumoAnual` | ⬜ A fazer |
-| CT-03 | `ResumoAnualRepository` | ⬜ A fazer |
-| CT-04 | `ResumoService` | ⬜ A fazer |
+| CT-02 | Entidade `ResumoAnual` | ✅ Pronto |
+| CT-03 | `ResumoAnualRepository` | 🟦 Em revisão |
+| CT-04 | `ResumoService` | 🟦 Em revisão |
 | CT-05 | `GET /api/resumo?ano=` | ⬜ A fazer |
 | CT-06 | Ano opcional | ⬜ A fazer |
 | CT-07 | `GET /api/anos` | ⬜ A fazer |
