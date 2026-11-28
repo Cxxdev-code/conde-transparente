@@ -233,7 +233,7 @@ controller → service → repository → banco
 | CT-02 | Entidade `ResumoAnual` | ✅ Pronto |
 | CT-03 | `ResumoAnualRepository` | ✅ Pronto |
 | CT-04 | `ResumoService` | ✅ Pronto |
-| CT-05 | `GET /api/resumo?ano=` | ⬜ A fazer |
+| CT-05 | `GET /api/resumo?ano=` | ✅ Pronto |
 | CT-06 | Ano opcional | ⬜ A fazer |
 | CT-07 | `GET /api/anos` | ⬜ A fazer |
 | CT-08 | Tratamento global de erros | ⬜ A fazer |
