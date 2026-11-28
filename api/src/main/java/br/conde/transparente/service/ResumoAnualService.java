@@ -1,9 +1,8 @@
 package br.conde.transparente.service;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
+import br.conde.transparente.exception.RecursoNaoEncontradoException;
 import br.conde.transparente.model.ResumoAnualEntity;
 import br.conde.transparente.repository.ResumoAnualRepository;
 
@@ -19,12 +18,12 @@ public class ResumoAnualService {
 
         if (ano == null) {
             return resumoAnualRepository.findFirstByOrderByAnoDesc()
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
-                            "Nenhum resumo anual encontrado"));
+                    .orElseThrow(() -> new RecursoNaoEncontradoException(
+                            "Não há dados de resumo anual disponíveis"));
         } else {
             return resumoAnualRepository.findById(ano)
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
-                            "Resumo anual não encontrado para o ano: " + ano));
+                    .orElseThrow(() -> new RecursoNaoEncontradoException(
+                            "Não há dados para o ano " + ano));
         }
 
     }
