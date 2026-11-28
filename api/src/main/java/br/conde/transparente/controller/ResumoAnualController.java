@@ -20,7 +20,7 @@ public class ResumoAnualController {
     private final ResumoAnualService resumoAnualService;
     
     @GetMapping
-    public ResponseEntity<ResumoAnualEntity> buscarResumoAnual(@RequestParam Integer ano) {
+    public ResponseEntity<ResumoAnualEntity> buscarResumoAnual(@RequestParam(required = false) Integer ano) {
         return ResponseEntity.ok(resumoAnualService.buscarResumoAnual(ano));
     }
     

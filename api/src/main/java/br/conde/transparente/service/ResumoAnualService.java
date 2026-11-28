@@ -16,9 +16,17 @@ public class ResumoAnualService {
     private final ResumoAnualRepository resumoAnualRepository;
 
     public ResumoAnualEntity buscarResumoAnual(Integer ano) {
-        return resumoAnualRepository.findById(ano)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "Resumo anual não encontrado para o ano: " + ano));
+
+        if (ano == null) {
+            return resumoAnualRepository.findFirstByOrderByAnoDesc()
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                            "Nenhum resumo anual encontrado"));
+        } else {
+            return resumoAnualRepository.findById(ano)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                            "Resumo anual não encontrado para o ano: " + ano));
+        }
+
     }
 
 }
