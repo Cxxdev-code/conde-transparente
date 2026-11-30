@@ -11,13 +11,13 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-@Entity 
+@Entity
 @Table(name = "resumo_anual")
-@Immutable 
+@Immutable
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class ResumoAnualEntity {
-    
+
     @Id
     private Integer ano;
 
