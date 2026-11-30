@@ -1,5 +1,7 @@
 package br.conde.transparente.service;
 
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 
 import br.conde.transparente.exception.RecursoNaoEncontradoException;
@@ -26,6 +28,10 @@ public class ResumoAnualService {
                             "Não há dados para o ano " + ano));
         }
 
+    }
+
+    public List<Integer> buscarAnosDisponiveis() {
+        return resumoAnualRepository.findAllAnos();
     }
 
 }
