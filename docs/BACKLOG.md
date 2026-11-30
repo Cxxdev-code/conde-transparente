@@ -207,8 +207,8 @@ controller → service → repository → banco
    - `404` e `400` no formato padrão de erro
 
 **Critérios de aceite:**
-- [ ] `mvn test` passa
-- [ ] Os testes não dependem do banco real (o service e o repository são *mockados*)
+- [x] `mvn test` passa
+- [x] Os testes não dependem do banco real (o service e o repository são *mockados*)
 
 ---
 
@@ -237,6 +237,6 @@ controller → service → repository → banco
 | CT-06 | Ano opcional | ✅ Pronto |
 | CT-07 | `GET /api/anos` | ✅ Pronto |
 | CT-08 | Tratamento global de erros | ✅ Pronto |
-| CT-09 | Testes | ⬜ A fazer |
+| CT-09 | Testes | ✅ Pronto |
 
 Legenda: ⬜ A fazer · 🟨 Em andamento · 🟦 Em revisão · ✅ Pronto
