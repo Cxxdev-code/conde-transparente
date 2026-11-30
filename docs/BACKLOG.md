@@ -235,7 +235,7 @@ controller → service → repository → banco
 | CT-04 | `ResumoService` | ✅ Pronto |
 | CT-05 | `GET /api/resumo?ano=` | ✅ Pronto |
 | CT-06 | Ano opcional | ✅ Pronto |
-| CT-07 | `GET /api/anos` | ⬜ A fazer |
+| CT-07 | `GET /api/anos` | ✅ Pronto |
 | CT-08 | Tratamento global de erros | ✅ Pronto |
 | CT-09 | Testes | ⬜ A fazer |
 
