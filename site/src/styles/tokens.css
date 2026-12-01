@@ -12,6 +12,7 @@
   --cor-texto-suave: #6b5b4d;
   --cor-borda: #ecdcbc;
   --cor-moldura: #dcb579;
+  --cor-trilho: #f4ead6; /* fundo das barras e do medidor */
 
   /* Ação (links, botões, ano ativo) */
   --cor-primaria: #0b6e8f;

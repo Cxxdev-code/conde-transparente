@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { buscarReceitas, buscarResumo } from '../api/cliente.ts'
 import type { Resumo } from '../api/tipos.ts'
-import ConhecaConde from '../components/ConhecaConde.tsx'
+import { Link } from 'react-router-dom'
 import { Carregando, Erro } from '../components/Estado.tsx'
 import { IconeBalanca, IconeEntrada, IconeOnda, IconePessoas, IconeSaida } from '../components/Icones.tsx'
 import ListaOrigens from '../components/ListaOrigens.tsx'
@@ -159,7 +159,16 @@ export default function Inicio() {
         <PreviaDoFluxo />
       </Revelar>
 
-      <ConhecaConde />
+      <Revelar className="secao">
+        <Link to="/conde" className="convite">
+          <img src="/fotos/centro-igreja.jpg" alt="" />
+          <span className="convite__texto">
+            <strong>Conheça Conde</strong>
+            <span>Fotos, a bandeira, a fé, as tradições e os sabores da cidade</span>
+          </span>
+          <span className="convite__seta" aria-hidden="true">→</span>
+        </Link>
+      </Revelar>
     </>
   )
 }

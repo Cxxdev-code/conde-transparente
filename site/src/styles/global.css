@@ -39,13 +39,42 @@ a { color: var(--cor-primaria); font-weight: 700; }
   padding: var(--espaco-4) 0 110px;
 }
 
-.ceu__sol {
+/* Sol (ou lua) clicável: troca dia e noite */
+.astro {
   position: absolute;
+  z-index: 2;
   top: -70px;
   right: max(2%, calc(50% - 640px));
   width: 250px;
   height: 250px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  transition: transform 0.5s var(--mola), filter 0.3s;
 }
+.astro:hover { transform: scale(1.08) rotate(8deg); filter: drop-shadow(0 0 24px rgb(255 210 63 / 0.7)); }
+.astro:active { transform: scale(0.95); }
+.astro__desenho { width: 100%; height: 100%; display: block; animation: surgir-astro 0.8s var(--mola); }
+@keyframes surgir-astro { from { transform: translateY(60px) scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Balãozinho "clique em mim" */
+.astro__dica {
+  position: absolute;
+  left: -10px;
+  top: 142px;
+  padding: 0.3em 0.8em;
+  border-radius: 999px;
+  background: var(--cor-papel);
+  color: var(--cor-primaria-escura);
+  box-shadow: var(--sombra);
+  font-size: 0.8rem;
+  font-weight: 800;
+  white-space: nowrap;
+  animation: chamar 3s ease-in-out infinite;
+}
+@keyframes chamar { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-6px) rotate(2deg); } }
 
 .ceu__nuvens, .ceu__gaivotas { position: absolute; inset: 0; pointer-events: none; }
 
@@ -71,6 +100,7 @@ a { color: var(--cor-primaria); font-weight: 700; }
 .ceu__barra {
   position: relative;
   z-index: 3;
+  pointer-events: none; /* a área vazia da barra não pode "tampar" o clique no sol */
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -78,6 +108,7 @@ a { color: var(--cor-primaria); font-weight: 700; }
   gap: var(--espaco-3);
 }
 
+.marca, .menu { pointer-events: auto; }
 .marca {
   display: inline-flex;
   align-items: baseline;
@@ -422,7 +453,7 @@ a { color: var(--cor-primaria); font-weight: 700; }
 }
 
 /* Medidor do gasto com pessoal x limite da LRF */
-.medidor { position: relative; margin-top: var(--espaco-3); height: 12px; border-radius: 999px; background: #f1e6cf; }
+.medidor { position: relative; margin-top: var(--espaco-3); height: 12px; border-radius: 999px; background: var(--cor-trilho); }
 .medidor__barra {
   height: 100%; width: 0; border-radius: inherit;
   background: var(--cor-medidor);
@@ -446,7 +477,7 @@ a { color: var(--cor-primaria); font-weight: 700; }
 .barras__nome { font-weight: 700; }
 .barras__valor { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .barras__valor small { display: block; font-weight: 700; color: var(--cor-texto-suave); }
-.barras__trilho { grid-column: 1 / -1; height: 14px; border-radius: 999px; background: #f4ead6; overflow: hidden; }
+.barras__trilho { grid-column: 1 / -1; height: 14px; border-radius: 999px; background: var(--cor-trilho); overflow: hidden; }
 .barras__preenchido {
   height: 100%; width: 0; border-radius: inherit;
   background: linear-gradient(90deg, color-mix(in srgb, var(--cor-barra) 75%, white), var(--cor-barra));
@@ -543,6 +574,79 @@ a { color: var(--cor-primaria); font-weight: 700; }
   .ficha__dados { width: 100%; }
 }
 
+/* Convite para a página Conheça Conde (no fim do Início) */
+.convite {
+  display: flex; align-items: center; gap: var(--espaco-4);
+  padding: var(--espaco-3); border-radius: var(--raio);
+  background: var(--cor-superficie); border: 2px solid var(--cor-borda); box-shadow: var(--sombra);
+  color: var(--cor-texto); text-decoration: none;
+  transition: transform 0.45s var(--mola), box-shadow 0.3s;
+}
+.convite:hover { transform: translateY(-6px) rotate(-0.5deg); box-shadow: var(--sombra-forte); }
+.convite img { width: 120px; height: 90px; object-fit: cover; border-radius: 12px; flex: none; }
+.convite__texto { display: grid; gap: 2px; flex: 1; }
+.convite__texto strong { font-family: var(--fonte-titulo); font-size: 1.5rem; color: var(--cor-primaria-escura); }
+.convite__texto span { color: var(--cor-texto-suave); font-weight: 600; }
+.convite__seta { font-size: 2rem; color: var(--cor-primaria); transition: transform 0.4s var(--mola); }
+.convite:hover .convite__seta { transform: translateX(10px); }
+
+/* Praça dos 100 moradores (religião) */
+.praca__gente { display: grid; grid-template-columns: repeat(20, 1fr); gap: 6px 4px; max-width: 640px; margin: 0 auto var(--espaco-4); }
+.praca__pessoa { display: block; opacity: 0; transform: translateY(14px) scale(0.6); transition: opacity 0.4s var(--atraso), transform 0.5s var(--mola) var(--atraso), filter 0.25s; }
+.praca__pessoa svg { display: block; width: 100%; height: auto; }
+.praca--visivel .praca__pessoa { opacity: 1; transform: none; }
+.praca--visivel .praca__pessoa--apagada { opacity: 0.15; transform: scale(0.85); transition-delay: 0s; }
+.praca__pessoa:hover { transform: translateY(-4px) scale(1.15); }
+
+.praca__legenda { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--espaco-2); margin: 0 0 var(--espaco-3); padding: 0; list-style: none; }
+.praca__chip {
+  display: inline-flex; align-items: center; gap: var(--espaco-2);
+  padding: 0.4em 0.9em; border-radius: 999px;
+  border: 2px solid var(--cor-chip); background: var(--cor-superficie); color: var(--cor-texto);
+  font: inherit; font-weight: 700; cursor: pointer;
+  transition: transform 0.35s var(--mola), background-color 0.2s;
+}
+.praca__chip:hover, .praca__chip--ativo { transform: translateY(-3px) scale(1.05); background: color-mix(in srgb, var(--cor-chip) 18%, var(--cor-superficie)); }
+.praca__bolinha { width: 12px; height: 12px; border-radius: 50%; background: var(--cor-chip); }
+.praca__chip strong { font-family: var(--fonte-titulo); }
+.praca .ficha__fonte { text-align: center; }
+
+/* Tradições */
+.tradicoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--espaco-4); margin: var(--espaco-5) 0 0; padding: 0; list-style: none; }
+.tradicao {
+  position: relative; height: 100%;
+  padding: var(--espaco-4); padding-top: var(--espaco-5);
+  border-radius: var(--raio); background: var(--cor-superficie); border: 2px solid var(--cor-borda); box-shadow: var(--sombra);
+  transition: transform 0.45s var(--mola), box-shadow 0.3s;
+}
+.tradicao:hover { transform: translateY(-8px) rotate(1deg); box-shadow: var(--sombra-forte); }
+.tradicao__icone {
+  position: absolute; top: -22px; left: var(--espaco-4);
+  display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px;
+  background: var(--cor-papel); border: 2px solid var(--cor-moldura); font-size: 1.6rem;
+  transition: transform 0.5s var(--mola);
+}
+.tradicao:hover .tradicao__icone { transform: rotate(-12deg) scale(1.15); }
+.tradicao__quando { display: inline-block; margin-bottom: var(--espaco-1); padding: 0.1em 0.7em; border-radius: 999px; background: var(--cor-sol); color: #4a3200; font-size: 0.78rem; font-weight: 800; }
+.tradicao h3 { font-size: 1.2rem; margin-bottom: var(--espaco-1); }
+.tradicao p { margin: 0 0 var(--espaco-2); color: var(--cor-texto-suave); font-size: var(--tamanho-pequeno); }
+.tradicao a { font-size: 0.8rem; }
+
+/* Sabores */
+.sabores { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--espaco-5); margin: var(--espaco-4) 0 0; padding: 0; list-style: none; }
+.prato { margin: 0; text-align: center; }
+.prato__foto {
+  width: 210px; height: 210px; margin: 0 auto var(--espaco-3);
+  border-radius: 50%; overflow: hidden;
+  border: 8px solid var(--cor-superficie); box-shadow: 0 0 0 3px var(--cor-moldura), var(--sombra-forte);
+  transition: transform 0.7s var(--mola);
+}
+.prato__foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.prato:hover .prato__foto { transform: rotate(14deg) scale(1.06); }
+.prato figcaption { display: grid; gap: var(--espaco-1); }
+.prato figcaption strong { font-family: var(--fonte-titulo); font-size: 1.35rem; color: var(--cor-primaria-escura); }
+.prato figcaption span { color: var(--cor-texto-suave); font-size: var(--tamanho-pequeno); }
+
 /* Sobre */
 .fontes { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--espaco-4); margin: var(--espaco-4) 0; padding: 0; list-style: none; }
 .fonte-card {
@@ -582,7 +686,8 @@ li.revelar { height: 100%; }
 
 @media (max-width: 700px) {
   .ceu { padding-bottom: 96px; }
-  .ceu__sol { width: 170px; height: 170px; top: -60px; right: -40px; }
+  .astro { width: 170px; height: 170px; top: -60px; right: -40px; }
+  .astro__dica { left: 0; bottom: 20px; font-size: 0.7rem; }
   .container { padding: 0 var(--espaco-3); }
   .papel { margin-top: -64px; border-radius: 24px; }
   .passagem--aviao { width: 190px; }

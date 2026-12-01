@@ -8,6 +8,8 @@
  * Quem decide o que aparece é o CSS, usando a variável --rolagem (0 a 1).
  */
 
+import { Coruja, Morcego } from './Noite.tsx'
+
 interface Props {
   animar: boolean
 }
@@ -47,7 +49,7 @@ function Aviao({ animar }: Props) {
   return (
     <svg viewBox="0 0 320 70" aria-hidden="true" focusable="false">
       {/* Rastro */}
-      <path d="M0 36H118" stroke="#ffffff" strokeWidth="4" strokeLinecap="round" opacity="0.7" strokeDasharray="14 10" />
+      <path d="M0 36H118" stroke="var(--cor-sol-laranja)" strokeWidth="4" strokeLinecap="round" opacity="0.85" strokeDasharray="14 10" />
       {/* Faixa puxada pelo avião */}
       <path d="M120 36L140 36" stroke="#6b5b4d" strokeWidth="1.5" />
       <g>
@@ -173,14 +175,17 @@ export function PassagensNoCeu({ animar }: Props) {
       <div className="passagem passagem--andorinhas">
         {[0, 1, 2, 3, 4].map((i) => (
           <div key={i} className="andorinha" style={{ '--i': i } as React.CSSProperties}>
-            <Andorinha animar={animar} atraso={i * 0.07} />
+            {/* De dia andorinhas; de noite, morcegos no mesmo bando */}
+            <span className="so-dia"><Andorinha animar={animar} atraso={i * 0.07} /></span>
+            <span className="so-noite"><Morcego animar={animar} atraso={i * 0.05} /></span>
           </div>
         ))}
       </div>
       <div className="passagem passagem--papagaios">
         {[0, 1].map((i) => (
           <div key={i} className="papagaio" style={{ '--i': i } as React.CSSProperties}>
-            <Papagaio animar={animar} atraso={i * 0.2} />
+            <span className="so-dia"><Papagaio animar={animar} atraso={i * 0.2} /></span>
+            <span className="so-noite"><Coruja animar={animar} atraso={i * 0.3} /></span>
           </div>
         ))}
       </div>
