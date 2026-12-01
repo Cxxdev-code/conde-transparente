@@ -1,0 +1,171 @@
+/* =========================================================================
+   MODO NOITE — ativado pelo botão do canto (html[data-tema="noite"])
+   ========================================================================= */
+
+/* Botão fixo no canto inferior direito para trocar dia/noite */
+.botao-tema {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.55em 1.1em;
+  border: 2px solid var(--cor-moldura);
+  border-radius: 999px;
+  background: var(--cor-papel);
+  color: var(--cor-primaria-escura);
+  box-shadow: var(--sombra-forte);
+  font: inherit;
+  font-family: var(--fonte-titulo);
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.4s var(--mola), background-color 0.6s, color 0.6s;
+}
+.botao-tema:hover { transform: translateY(-4px) rotate(-3deg) scale(1.06); }
+.botao-tema span { font-size: 1.2em; }
+
+/* Elementos que só existem num dos temas */
+html:not([data-tema='noite']) .so-noite { display: none !important; }
+html[data-tema='noite'] .so-dia { display: none !important; }
+
+/* Troca de cores suave ao anoitecer/amanhecer */
+.papel, .cartao, .painel, .ceu, .praia__areia, .menu a, .ano, .ficha, .tradicao, .convite, .fonte-card {
+  transition: background-color 0.6s, color 0.6s, border-color 0.6s, transform 0.45s var(--mola), box-shadow 0.3s;
+}
+
+[data-tema='noite'] {
+  --cor-fundo: #0f1a2e;
+  --cor-papel: #14213a;
+  --cor-superficie: #1b2b48;
+  --cor-texto: #f1ece2;
+  --cor-texto-suave: #b5c0d4;
+  --cor-borda: #2c3f63;
+  --cor-moldura: #b8934f;
+  --cor-trilho: #26385a;
+  --cor-primaria: #7cc6e8;
+  --cor-primaria-escura: #a8dcf3;
+  --cor-primaria-contraste: #0f1a2e;
+  --cor-positivo: #6fd39b;
+  --cor-negativo: #ff7b70;
+  --cor-alerta: #ffc86b;
+  --cor-ceu-topo: #081427;
+  --cor-ceu-base: #1a2f55;
+  --cor-mar: #0f4f72;
+  --cor-mar-claro: #1d6a92;
+  --cor-areia: #6f6450;
+  --cor-areia-escura: #544b3c;
+  --cor-grafico-1: #4dc0e3;
+  --cor-grafico-2: #4fb069;
+  --sombra: 0 2px 6px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.3);
+  --sombra-forte: 0 6px 14px rgb(0 0 0 / 0.35), 0 22px 44px rgb(0 0 0 / 0.45);
+}
+
+/* Ajustes de peças que tinham cor clara fixa */
+[data-tema='noite'] .marca__destaque { color: #ffb066; }
+[data-tema='noite'] .menu a { background: rgb(255 255 255 / 0.1); color: var(--cor-texto); box-shadow: none; }
+[data-tema='noite'] .menu a:hover { background: rgb(255 255 255 / 0.2); }
+[data-tema='noite'] .menu a[aria-current='page'] { background: var(--cor-primaria); color: var(--cor-primaria-contraste); }
+[data-tema='noite'] .aviso { background: #3a3017; color: #ffd77a; }
+[data-tema='noite'] .em-breve { background: #172745; }
+[data-tema='noite'] .ficha__item { background: #22355a; }
+[data-tema='noite'] .ficha__item--destaque { background: #3a3417; }
+[data-tema='noite'] .praia__texto { background: rgb(20 33 58 / 0.88); }
+[data-tema='noite'] .polaroide { background: #e9e4da; }
+[data-tema='noite'] .nuvem { filter: brightness(0.45); opacity: 0.6; }
+[data-tema='noite'] .tempo { filter: brightness(0.45); }
+[data-tema='noite'] .coqueiro,
+[data-tema='noite'] .praia__enfeites,
+[data-tema='noite'] .barco { filter: brightness(0.55) saturate(0.8); }
+
+/* Céu de fundo à noite: noite estrelada, noite de chuva e madrugada roxa */
+[data-tema='noite'] .ceu-fundo__dia { background: linear-gradient(180deg, #071224 0%, #13254a 55%, #0f1a2e 100%); }
+[data-tema='noite'] .ceu-fundo__chuva { background: linear-gradient(180deg, #05080f 0%, #1b2333 60%, #10182a 100%); }
+[data-tema='noite'] .ceu-fundo__tarde { background: linear-gradient(180deg, #2a1b4a 0%, #3d2a5c 45%, #0f1a2e 100%); }
+
+/* Praia à noite */
+[data-tema='noite'] .praia__horizonte { background: linear-gradient(180deg, transparent 0, #14284d 45%, #1a3360 100%); }
+[data-tema='noite'] .praia__mar-fundo { background: linear-gradient(180deg, #0f3a5a, var(--cor-mar-claro)); border-top-color: rgb(255 246 216 / 0.3); }
+[data-tema='noite'] .praia__areia {
+  background:
+    radial-gradient(circle at 20% 30%, rgb(255 255 255 / 0.08) 0 2px, transparent 3px) 0 0 / 46px 46px,
+    linear-gradient(180deg, #7a6e57 0, var(--cor-areia) 18px, var(--cor-areia-escura) 100%);
+}
+
+/* Estrelas */
+.estrelas { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.estrelas--fundo { position: fixed; z-index: -1; }
+.estrela { position: absolute; border-radius: 50%; background: #fffbe8; animation: piscar 3s ease-in-out infinite; }
+@keyframes piscar { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+.estrela-cadente {
+  position: absolute; top: 12%; left: 75%;
+  width: 130px; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, #fffbe8, transparent);
+  transform: rotate(-25deg); opacity: 0;
+  animation: cadente 9s linear infinite;
+}
+@keyframes cadente {
+  0%, 88% { opacity: 0; transform: rotate(-25deg) translateX(0); }
+  90% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(-25deg) translateX(-360px); }
+}
+
+/* Lua refletida no mar */
+.reflexo-lua {
+  position: absolute; top: 4px; right: 16%;
+  width: 90px; height: 62px;
+  background: repeating-linear-gradient(180deg, transparent 0 6px, rgb(255 246 216 / 0.75) 6px 8px);
+  -webkit-mask: radial-gradient(ellipse at top, #000 30%, transparent 70%);
+  mask: radial-gradient(ellipse at top, #000 30%, transparent 70%);
+  animation: cintilar 4s ease-in-out infinite;
+}
+
+/* Vagalumes */
+.vagalumes { position: absolute; inset: 0 0 40% 0; pointer-events: none; }
+.vagalumes--areia { inset: 30% 0 0 0; }
+.vagalume {
+  position: absolute; width: 6px; height: 6px; border-radius: 50%;
+  background: #f6ff8a; box-shadow: 0 0 8px 3px rgb(240 255 120 / 0.8);
+  animation-name: flutuar, piscar-vagalume;
+  animation-timing-function: ease-in-out, ease-in-out;
+  animation-iteration-count: infinite, infinite;
+}
+@keyframes flutuar {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(16px, -12px); }
+  50% { transform: translate(-6px, -22px); }
+  75% { transform: translate(-16px, -6px); }
+}
+@keyframes piscar-vagalume { 0%, 100% { opacity: 0.1; } 50% { opacity: 1; } }
+
+/* Morcegos e coruja */
+.voo--morcego { width: 40px; }
+.voo--coruja { top: 30px; width: 74px; animation-duration: 40s; animation-delay: -12s; }
+
+/* Tartarugas: a mãe sobe devagar; os filhotes correm para o mar */
+.tartaruga--mae { position: absolute; left: 24%; bottom: 40px; width: 74px; animation: rastejar 16s ease-in-out infinite alternate; }
+@keyframes rastejar { from { transform: translateY(0) rotate(-8deg); } to { transform: translateY(-70px) rotate(6deg); } }
+.filhote {
+  position: absolute; bottom: 10px; left: calc(5% + var(--i) * 46px); width: 26px;
+  animation: ir-pro-mar 9s linear infinite;
+  animation-delay: calc(var(--i) * -1.8s);
+}
+.filhote svg { display: block; width: 100%; height: auto; }
+@keyframes ir-pro-mar {
+  0% { transform: translateY(0) rotate(-6deg); opacity: 0; }
+  10% { opacity: 1; }
+  50% { transform: translateY(-150px) rotate(6deg); }
+  85% { opacity: 1; }
+  100% { transform: translateY(-300px) rotate(-4deg); opacity: 0; }
+}
+
+@media (max-width: 700px) {
+  .tartaruga--mae { left: auto; right: 10%; width: 56px; }
+  .filhote { width: 20px; left: calc(4% + var(--i) * 32px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vagalume { opacity: 0.8; }
+  .filhote { opacity: 1; }
+}
