@@ -3,6 +3,7 @@ import { ErroApi } from '../api/cliente.ts'
 export function Carregando() {
   return (
     <p className="estado" role="status">
+      <span className="carregando__coco" aria-hidden="true">🥥</span>
       Carregando…
     </p>
   )

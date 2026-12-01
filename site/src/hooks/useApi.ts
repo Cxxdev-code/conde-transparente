@@ -38,10 +38,12 @@ export function useApi<T>(buscar: (() => Promise<T>) | null, deps: unknown[]): E
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chave])
 
-  // Resultado de uma chave anterior é descartado: enquanto não chega o novo, está carregando.
+  // Enquanto o novo resultado não chega, "carregando" fica true, mas os dados anteriores
+  // continuam na tela: assim os números animam do valor antigo até o novo ao trocar de ano.
   const atual = resultado?.chave === chave ? resultado : null
+  const dadosAnteriores = resultado?.erro ? null : (resultado?.dados ?? null)
   return {
-    dados: atual?.dados ?? null,
+    dados: atual ? atual.dados : dadosAnteriores,
     erro: atual?.erro ?? null,
     carregando: buscar !== null && atual === null,
   }

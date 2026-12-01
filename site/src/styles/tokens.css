@@ -1,38 +1,77 @@
 /*
  * TOKENS DE DESIGN — único arquivo a editar para reestilizar o site.
- * Todos os demais CSS usam apenas var(--...) daqui.
+ * Paleta "litoral de Conde": céu, mar, areia, coqueiro, sol e hibisco.
+ * Todos os demais CSS e os desenhos SVG usam apenas var(--...) daqui.
  */
 :root {
-  /* Cores */
-  --cor-fundo: #f6f7f9;
+  /* Base */
+  --cor-fundo: #fdf3dc;
+  --cor-papel: #fffbf2;
   --cor-superficie: #ffffff;
-  --cor-texto: #1b2430;
-  --cor-texto-suave: #4a5565;
-  --cor-borda: #d5dae1;
-  --cor-primaria: #0b5d8a;
+  --cor-texto: #2b2420;
+  --cor-texto-suave: #6b5b4d;
+  --cor-borda: #ecdcbc;
+  --cor-moldura: #dcb579;
+
+  /* Ação (links, botões, ano ativo) */
+  --cor-primaria: #0b6e8f;
+  --cor-primaria-escura: #08506a;
   --cor-primaria-contraste: #ffffff;
-  --cor-positivo: #1b6e3c;
-  --cor-negativo: #b3261e;
-  --cor-alerta: #8a5a00;
-  --cor-foco: #ffb000;
+
+  /* Situações */
+  --cor-positivo: #1f7a45;
+  --cor-negativo: #b8322a;
+  --cor-alerta: #9a5b00;
+  --cor-foco: #ff9f1c;
+
+  /* Cenário */
+  --cor-ceu-topo: #7fd0f2;
+  --cor-ceu-base: #d7f1fb;
+  --cor-mar: #1694bf;
+  --cor-mar-claro: #4dc0e3;
+  --cor-areia: #f3dcab;
+  --cor-areia-escura: #e2c07f;
+  --cor-sol: #ffd23f;
+  --cor-sol-laranja: #ff8f2e;
+  --cor-folha: #2f8f4e;
+  --cor-folha-clara: #4fb069;
+  --cor-folha-escura: #1d5e33;
+  --cor-tronco: #a8743f;
+  --cor-tronco-claro: #d2a06a;
+  --cor-tronco-escuro: #74491f;
+  --cor-coco: #7b4a22;
+  --cor-coco-claro: #b07a46;
+  --cor-hibisco: #e8467c;
+  --cor-flor-amarela: #ffb627;
+  --cor-flor-roxa: #9b5de5;
+  --cor-boi: #b9763b;
+  --cor-boi-claro: #d79b5f;
+  --cor-boi-escuro: #8c5427;
+  --cor-casco: #4a2f1d;
+  --cor-chifre: #f4e7c8;
+  --cor-focinho: #f3b7a1;
+  --cor-narina: #7a3f2a;
+  --cor-olho: #2a1a12;
+  --cor-caranguejo: #ef5a3c;
+  --cor-caranguejo-escuro: #b8381f;
 
   /* Paleta dos gráficos (lida pelo componente Grafico) */
-  --cor-grafico-1: #0b5d8a;
-  --cor-grafico-2: #2a9d8f;
-  --cor-grafico-3: #e9a23b;
-  --cor-grafico-4: #8e5ea2;
-  --cor-grafico-5: #d1495b;
-  --cor-grafico-6: #6b7a8f;
+  --cor-grafico-1: #1694bf;
+  --cor-grafico-2: #2f8f4e;
+  --cor-grafico-3: #ff8f2e;
+  --cor-grafico-4: #e8467c;
+  --cor-grafico-5: #9b5de5;
+  --cor-grafico-6: #a8743f;
 
   /* Tipografia */
-  --fonte-base: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --fonte-titulo: var(--fonte-base);
-  --tamanho-base: 1rem;
-  --tamanho-pequeno: 0.875rem;
-  --tamanho-h1: 2rem;
-  --tamanho-h2: 1.375rem;
-  --tamanho-numero: 1.75rem;
-  --altura-linha: 1.5;
+  --fonte-base: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fonte-titulo: 'Baloo 2', 'Nunito', system-ui, sans-serif;
+  --tamanho-base: 1.0625rem;
+  --tamanho-pequeno: 0.9rem;
+  --tamanho-h1: clamp(2rem, 4.5vw, 3.1rem);
+  --tamanho-h2: clamp(1.4rem, 2.6vw, 1.85rem);
+  --tamanho-numero: clamp(1.5rem, 2.4vw, 1.9rem);
+  --altura-linha: 1.6;
 
   /* Espaçamento */
   --espaco-1: 0.25rem;
@@ -40,9 +79,16 @@
   --espaco-3: 1rem;
   --espaco-4: 1.5rem;
   --espaco-5: 2.5rem;
+  --espaco-6: 4rem;
 
   /* Forma */
-  --raio: 8px;
-  --sombra: 0 1px 3px rgb(0 0 0 / 0.08);
-  --largura-max: 1100px;
+  --raio: 18px;
+  --raio-grande: 32px;
+  --sombra: 0 2px 6px rgb(116 73 31 / 0.08), 0 8px 24px rgb(116 73 31 / 0.08);
+  --sombra-forte: 0 6px 14px rgb(116 73 31 / 0.12), 0 22px 44px rgb(11 110 143 / 0.18);
+  --largura-max: 1080px;
+
+  /* Movimento */
+  --mola: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --suave: cubic-bezier(0.22, 1, 0.36, 1);
 }
