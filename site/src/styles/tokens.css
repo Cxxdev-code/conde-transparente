@@ -1,0 +1,48 @@
+/*
+ * TOKENS DE DESIGN — único arquivo a editar para reestilizar o site.
+ * Todos os demais CSS usam apenas var(--...) daqui.
+ */
+:root {
+  /* Cores */
+  --cor-fundo: #f6f7f9;
+  --cor-superficie: #ffffff;
+  --cor-texto: #1b2430;
+  --cor-texto-suave: #4a5565;
+  --cor-borda: #d5dae1;
+  --cor-primaria: #0b5d8a;
+  --cor-primaria-contraste: #ffffff;
+  --cor-positivo: #1b6e3c;
+  --cor-negativo: #b3261e;
+  --cor-alerta: #8a5a00;
+  --cor-foco: #ffb000;
+
+  /* Paleta dos gráficos (lida pelo componente Grafico) */
+  --cor-grafico-1: #0b5d8a;
+  --cor-grafico-2: #2a9d8f;
+  --cor-grafico-3: #e9a23b;
+  --cor-grafico-4: #8e5ea2;
+  --cor-grafico-5: #d1495b;
+  --cor-grafico-6: #6b7a8f;
+
+  /* Tipografia */
+  --fonte-base: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fonte-titulo: var(--fonte-base);
+  --tamanho-base: 1rem;
+  --tamanho-pequeno: 0.875rem;
+  --tamanho-h1: 2rem;
+  --tamanho-h2: 1.375rem;
+  --tamanho-numero: 1.75rem;
+  --altura-linha: 1.5;
+
+  /* Espaçamento */
+  --espaco-1: 0.25rem;
+  --espaco-2: 0.5rem;
+  --espaco-3: 1rem;
+  --espaco-4: 1.5rem;
+  --espaco-5: 2.5rem;
+
+  /* Forma */
+  --raio: 8px;
+  --sombra: 0 1px 3px rgb(0 0 0 / 0.08);
+  --largura-max: 1100px;
+}
