@@ -683,6 +683,11 @@ li.revelar { height: 100%; }
   .praia__guarda-sol--1 { left: auto; right: 4%; width: 150px; }
   .praia__caranguejo { left: 40%; width: 80px; bottom: 6px; }
   .grafico { height: 360px; }
+  /* Detalhe por origem: no celular, nome em cima e valor embaixo (não se sobrepõem) */
+  .barras__item { grid-template-columns: 1fr; padding: var(--espaco-3) var(--espaco-2); }
+  .barras__valor { text-align: left; }
+  .barras__valor small { display: inline; margin-left: var(--espaco-2); }
+  .botao-tema { padding: 0.45em 0.9em; font-size: 0.9rem; }
 }
 
 /* Quem pediu "reduzir movimento" no sistema vê tudo parado */

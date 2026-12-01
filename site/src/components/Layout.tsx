@@ -121,7 +121,7 @@ export default function Layout() {
             <p>{FONTE}</p>
             <p className="praia__assinatura">Conde Transparente · as contas públicas de Conde-BA, explicadas</p>
             <p className="praia__criador">
-              Criado por <strong>Caio Henrique</strong> ·{' '}
+              Criado por <strong>Cainã Henrique</strong> ·{' '}
               <a href="mailto:cxxpdev@gmail.com">cxxpdev@gmail.com</a>
             </p>
           </div>

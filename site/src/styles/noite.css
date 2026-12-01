@@ -2,10 +2,10 @@
    MODO NOITE — ativado pelo botão do canto (html[data-tema="noite"])
    ========================================================================= */
 
-/* Botão fixo no canto inferior direito para trocar dia/noite */
+/* Botão fixo no canto inferior esquerdo para trocar dia/noite */
 .botao-tema {
   position: fixed;
-  right: 18px;
+  left: 18px; /* à esquerda: o canto direito é do selo da Netlify */
   bottom: 18px;
   z-index: 6;
   display: inline-flex;

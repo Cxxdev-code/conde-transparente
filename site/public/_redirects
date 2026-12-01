@@ -1,0 +1,7 @@
+# Regras da Netlify (este arquivo vai junto com o site compilado).
+# 1) /api/... é repassado para a API na VPS. O "200" faz a Netlify buscar a resposta
+#    por trás, sem trocar o endereço: para o navegador continua tudo no mesmo site (sem CORS).
+/api/*  https://189-24-38-121.sslip.io/api/:splat  200
+
+# 2) Rotas do React (/receitas, /conde...): qualquer outra página entrega o index.html.
+/*  /index.html  200

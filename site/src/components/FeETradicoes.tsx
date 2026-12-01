@@ -79,7 +79,7 @@ function PracaDos100() {
         ))}
       </ul>
       <p className="ficha__fonte">
-        Fonte: IBGE, Censo Demográfico 2022 — moradores com 10 anos ou mais. Cada bonequinho representa cerca de 1% (arredondado).
+        Fonte: IBGE, Censo Demográfico 2022 (o dado de religião mais recente; o censo é feito a cada 10 anos) — moradores com 10 anos ou mais. Cada bonequinho representa cerca de 1% (arredondado).
       </p>
     </div>
   )
