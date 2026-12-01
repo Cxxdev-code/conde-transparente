@@ -116,6 +116,13 @@ export const FOTOS: Foto[] = [
     descricao: 'Praça lotada em frente ao palco iluminado, com barracas em volta.',
     alt: 'Vista aérea de uma multidão em uma praça à noite, diante de um palco com luzes coloridas',
   },
+  {
+    // TODO: confirmar o local. Falésias altas assim são típicas do Conde da Paraíba (Conde-PB).
+    arquivo: '/fotos/falesia-coqueiros.jpg',
+    titulo: 'Coqueiros à beira-mar',
+    descricao: 'Do alto, a fileira de coqueiros na areia clara, as pedras na ponta da praia e o mar verde-azulado.',
+    alt: 'Vista do alto de uma falésia com vegetação, uma praia de areia clara com coqueiros enfileirados e o mar verde-azulado',
+  },
 ]
 
 export interface Prato {
