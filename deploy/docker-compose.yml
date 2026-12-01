@@ -1,4 +1,4 @@
-# Produção na VPS: banco, API, site (nginx) e coletor.
+# Produção na VPS: banco, API, site (Caddy, com HTTPS automático) e coletor.
 # Uso, dentro desta pasta no servidor:
 #   docker compose up -d --build           # sobe banco, API e site
 #   docker compose run --rm coletor        # roda o coletor uma vez
@@ -38,15 +38,21 @@ services:
     # Também sem "ports": só o nginx conversa com a API.
 
   site:
-    image: nginx:1.27-alpine
+    image: caddy:2-alpine
     restart: unless-stopped
     depends_on:
       - api
+    environment:
+      DOMINIO: ${DOMINIO}
     ports:
       - "80:80"
+      - "443:443"
+      - "443:443/udp"
     volumes:
-      - ../site/dist:/usr/share/nginx/html:ro
-      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ../site/dist:/srv:ro
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - dados-caddy:/data      # certificados HTTPS (não podem se perder a cada reinício)
+      - config-caddy:/config
 
   coletor:
     build: ../coletor
@@ -63,3 +69,5 @@ services:
 
 volumes:
   dados-banco:
+  dados-caddy:
+  config-caddy:

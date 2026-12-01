@@ -46,10 +46,13 @@ echo "==> Pasta do projeto e senha do banco"
 mkdir -p "$PASTA/deploy"
 if [ ! -f "$PASTA/deploy/.env" ]; then
   SENHA=$(openssl rand -hex 24)
+  # Domínio grátis provisório: o sslip.io transforma o IP em nome (1.2.3.4 -> 1-2-3-4.sslip.io)
+  IP=$(hostname -I | awk '{print $1}')
   cat > "$PASTA/deploy/.env" <<EOF
 DB_NAME=conde_transparente
 DB_USER=conde
 DB_PASSWORD=$SENHA
+DOMINIO=${IP//./-}.sslip.io
 EOF
   chmod 600 "$PASTA/deploy/.env"
   echo "    .env criado com senha aleatória (fica só no servidor)"

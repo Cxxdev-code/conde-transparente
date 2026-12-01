@@ -41,4 +41,5 @@ docker image prune -f > /dev/null
 docker compose ps
 EOF
 
-echo "==> Publicado: http://$IP"
+DOMINIO=$($SSH "grep ^DOMINIO= /opt/conde/deploy/.env | cut -d= -f2")
+echo "==> Publicado: https://$DOMINIO"

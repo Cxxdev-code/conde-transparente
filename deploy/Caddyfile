@@ -1,0 +1,27 @@
+# Caddy: entrega o site, repassa /api para a API e cuida do HTTPS sozinho
+# (pede e renova o certificado gratuito do Let's Encrypt para o $DOMINIO).
+
+{$DOMINIO} {
+	encode gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options SAMEORIGIN
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+
+	# API: tudo que começa com /api vai para o container "api".
+	handle /api/* {
+		reverse_proxy api:8080
+	}
+
+	handle {
+		root * /srv
+		# Arquivos com hash no nome (o Vite gera assim): cache longo no navegador.
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		# Rotas do React (/receitas, /conde...): se não for arquivo, entrega o index.html.
+		try_files {path} /index.html
+		file_server
+	}
+}
