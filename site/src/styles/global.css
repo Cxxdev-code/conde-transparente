@@ -411,7 +411,7 @@ a { color: var(--cor-primaria); font-weight: 700; }
 .cartao__icone {
   display: grid; place-items: center; flex: none;
   width: 44px; height: 44px; border-radius: 14px;
-  background: color-mix(in srgb, var(--cor-cartao) 16%, white);
+  background: color-mix(in srgb, var(--cor-cartao) 16%, var(--cor-superficie));
   color: var(--cor-cartao);
 }
 .cartao__icone svg { width: 24px; height: 24px; }
@@ -449,7 +449,7 @@ a { color: var(--cor-primaria); font-weight: 700; }
   border-radius: 14px;
   transition: background-color 0.25s, transform 0.35s var(--mola);
 }
-.barras__item:hover { background: color-mix(in srgb, var(--cor-barra) 9%, white); transform: translateX(6px); }
+.barras__item:hover { background: color-mix(in srgb, var(--cor-barra) 16%, var(--cor-superficie)); transform: translateX(6px); }
 .barras__nome { font-weight: 700; }
 .barras__valor { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .barras__valor small { display: block; font-weight: 700; color: var(--cor-texto-suave); }
