@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { NavLink, Outlet, useLocation, useSearchParams } from 'react-router-dom'
+import { useContadorVisitas } from '../hooks/useContadorVisitas.ts'
 import { useMovimentoReduzido } from '../hooks/useMovimentoReduzido.ts'
 import { useRolagem } from '../hooks/useRolagem.ts'
 import { trocarTema, useTema } from '../hooks/useTema.ts'
@@ -26,6 +27,7 @@ export default function Layout() {
   const animar = !useMovimentoReduzido()
   const tema = useTema()
   useRolagem()
+  useContadorVisitas()
 
   // Ao trocar de página, começa do topo. Só olha o caminho (/conde, /receitas...):
   // trocar o ano (?ano=) na mesma página não deve fazer a tela pular.
