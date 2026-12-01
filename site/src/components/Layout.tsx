@@ -1,4 +1,5 @@
-import { NavLink, Outlet, useSearchParams } from 'react-router-dom'
+import { useEffect } from 'react'
+import { NavLink, Outlet, useLocation, useSearchParams } from 'react-router-dom'
 import { useMovimentoReduzido } from '../hooks/useMovimentoReduzido.ts'
 import { useRolagem } from '../hooks/useRolagem.ts'
 import { trocarTema, useTema } from '../hooks/useTema.ts'
@@ -25,6 +26,13 @@ export default function Layout() {
   const animar = !useMovimentoReduzido()
   const tema = useTema()
   useRolagem()
+
+  // Ao trocar de página, começa do topo. Só olha o caminho (/conde, /receitas...):
+  // trocar o ano (?ano=) na mesma página não deve fazer a tela pular.
+  const { pathname } = useLocation()
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  }, [pathname])
 
   // Mantém o ano escolhido ao navegar entre páginas.
   const [params] = useSearchParams()
