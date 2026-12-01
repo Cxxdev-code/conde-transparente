@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { RELIGIOES, TRADICOES } from '../dados/conde.ts'
 import { useVisivel } from '../hooks/useVisivel.ts'
 import { formatarPercentual } from '../utils/formatar.ts'
@@ -18,22 +18,40 @@ function Pessoa({ cor }: { cor: string }) {
  * "Se Conde fosse uma praça com 100 moradores": cada bonequinho é 1% da população.
  * Passar o mouse (ou focar) numa religião acende só os bonequinhos dela.
  */
+const ATRASO_POR_PESSOA = 22 // ms entre um bonequinho e o próximo na entrada
+
 function PracaDos100() {
   const ref = useRef<HTMLDivElement>(null)
   const visivel = useVisivel(ref)
   const [destaque, setDestaque] = useState<string | null>(null)
+  // "pronta" = a animação de entrada terminou. A partir daí o realce é imediato,
+  // sem o atraso escalonado da entrada (que chegava a mais de 2 segundos).
+  const [pronta, setPronta] = useState(false)
 
   const pessoas = RELIGIOES.flatMap((r) => Array.from({ length: r.pessoas }, () => r))
 
+  useEffect(() => {
+    if (!visivel) return
+    const tempoDaEntrada = pessoas.length * ATRASO_POR_PESSOA + 600
+    const timer = setTimeout(() => setPronta(true), tempoDaEntrada)
+    return () => clearTimeout(timer)
+  }, [visivel, pessoas.length])
+
+  function classeDaPessoa(nome: string): string {
+    if (destaque === null) return 'praca__pessoa'
+    if (destaque === nome) return 'praca__pessoa praca__pessoa--acesa'
+    return 'praca__pessoa praca__pessoa--apagada'
+  }
+
   return (
-    <div ref={ref} className={`praca ${visivel ? 'praca--visivel' : ''}`}>
+    <div ref={ref} className={`praca ${visivel ? 'praca--visivel' : ''} ${pronta ? 'praca--pronta' : ''}`}>
       <div className="praca__gente" role="img"
         aria-label={`Religião em Conde: ${RELIGIOES.map((r) => `${r.nome} ${formatarPercentual(r.percentual)}`).join(', ')}`}>
         {pessoas.map((r, i) => (
           <span
             key={i}
-            className={`praca__pessoa ${destaque && destaque !== r.nome ? 'praca__pessoa--apagada' : ''}`}
-            style={{ '--atraso': `${i * 22}ms` } as React.CSSProperties}
+            className={classeDaPessoa(r.nome)}
+            style={{ '--atraso': `${i * ATRASO_POR_PESSOA}ms` } as React.CSSProperties}
           >
             <Pessoa cor={r.cor} />
           </span>

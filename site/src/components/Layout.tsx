@@ -19,7 +19,7 @@ export const FONTE = 'Fonte: Tesouro Nacional — SICONFI (RREO e RGF), dados de
 /*
  * Moldura do site: céu no topo, coqueiros nas laterais e praia no rodapé.
  * O conteúdo fica num "papel" no centro, sem nada por cima dos números.
- * Clicar no sol vira noite (e na lua, volta o dia). Elementos com a classe
+ * O botão do canto troca dia e noite. Elementos com a classe
  * "so-dia" ou "so-noite" aparecem só no tema correspondente (regra no CSS).
  */
 export default function Layout() {
@@ -60,26 +60,13 @@ export default function Layout() {
           <Morcego animar={animar} className="voo voo--ceu-2 voo--morcego so-noite" atraso={0.15} />
         </div>
 
-        <button
-          type="button"
-          className="astro"
-          onClick={trocarTema}
-          aria-label={tema === 'dia' ? 'Mudar o site para o modo noite' : 'Mudar o site para o modo dia'}
-          title={tema === 'dia' ? 'Clique no sol para anoitecer' : 'Clique na lua para amanhecer'}
-        >
+        {/*
+          Sol de dia, lua de noite. Easter egg: clicar no sol/lua também troca o tema,
+          sem nada que indique isso. Teclado e leitor de tela usam o botão do canto.
+        */}
+        <div className="astro" aria-hidden="true" onClick={trocarTema}>
           {tema === 'dia' ? <Sol animar={animar} className="astro__desenho" /> : <Lua animar={animar} className="astro__desenho" />}
-        </button>
-
-        {/* Balão fora do sol, com uma seta curva apontando para ele (também troca o tema) */}
-        <button type="button" className="dica-astro" onClick={trocarTema} tabIndex={-1} aria-hidden="true">
-          <span className="dica-astro__texto">
-            {tema === 'dia' ? 'Clique no sol para anoitecer 🌙' : 'Clique na lua para amanhecer ☀️'}
-          </span>
-          <svg className="dica-astro__seta" viewBox="0 0 90 70" focusable="false">
-            <path d="M4 62Q46 64 78 14" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeDasharray="7 7" />
-            <path d="M64 16L80 10L82 28" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </button>
+        </div>
 
         <div className="container ceu__barra">
           <NavLink to={`/${sufixo}`} className="marca">

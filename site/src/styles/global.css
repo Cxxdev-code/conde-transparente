@@ -39,7 +39,7 @@ a { color: var(--cor-primaria); font-weight: 700; }
   padding: var(--espaco-4) 0 110px;
 }
 
-/* Sol (ou lua) clicável: troca dia e noite */
+/* Sol de dia, lua de noite (enfeite) */
 .astro {
   position: absolute;
   z-index: 2;
@@ -47,54 +47,10 @@ a { color: var(--cor-primaria); font-weight: 700; }
   right: max(2%, calc(50% - 640px));
   width: 250px;
   height: 250px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  cursor: pointer;
-  transition: transform 0.5s var(--mola), filter 0.3s;
+  border-radius: 50%; /* só o círculo do sol recebe o clique escondido */
 }
-.astro:hover { transform: scale(1.08) rotate(8deg); filter: drop-shadow(0 0 24px rgb(255 210 63 / 0.7)); }
-.astro:active { transform: scale(0.95); }
 .astro__desenho { width: 100%; height: 100%; display: block; animation: surgir-astro 0.8s var(--mola); }
 @keyframes surgir-astro { from { transform: translateY(60px) scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
-
-/* Balão "clique no sol", fora do sol, com seta curva apontando para ele */
-.dica-astro {
-  position: absolute;
-  z-index: 4;
-  top: 72px;
-  right: calc(max(2%, calc(50% - 640px)) + 155px);
-  display: flex;
-  align-items: flex-end;
-  gap: 2px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--cor-sol-laranja);
-  font: inherit;
-  cursor: pointer;
-  animation: chamar 2.4s ease-in-out infinite;
-}
-.dica-astro__texto {
-  margin-bottom: -6px;
-  padding: 0.45em 1em;
-  border: 2px solid var(--cor-sol-laranja);
-  border-radius: 999px;
-  background: var(--cor-papel);
-  color: var(--cor-texto);
-  box-shadow: var(--sombra-forte);
-  font-family: var(--fonte-titulo);
-  font-size: 0.95rem;
-  font-weight: 800;
-  white-space: nowrap;
-}
-.dica-astro__seta { width: 72px; height: 56px; flex: none; }
-.dica-astro:hover .dica-astro__texto { background: var(--cor-sol); color: #3a2a00; }
-@keyframes chamar {
-  0%, 100% { transform: translate(0, 0); }
-  50% { transform: translate(6px, -6px); }
-}
 
 .ceu__nuvens, .ceu__gaivotas { position: absolute; inset: 0; pointer-events: none; }
 
@@ -120,7 +76,7 @@ a { color: var(--cor-primaria); font-weight: 700; }
 .ceu__barra {
   position: relative;
   z-index: 3;
-  pointer-events: none; /* a área vazia da barra não pode "tampar" o clique no sol */
+  pointer-events: none; /* a área vazia da barra não pode tampar o clique no sol */
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -617,6 +573,9 @@ a { color: var(--cor-primaria); font-weight: 700; }
 .praca--visivel .praca__pessoa { opacity: 1; transform: none; }
 .praca--visivel .praca__pessoa--apagada { opacity: 0.15; transform: scale(0.85); transition-delay: 0s; }
 .praca__pessoa:hover { transform: translateY(-4px) scale(1.15); }
+/* Depois da entrada: realce na hora, sem o atraso escalonado */
+.praca--pronta .praca__pessoa { transition: opacity 0.15s, transform 0.25s var(--mola); transition-delay: 0s; }
+.praca--pronta .praca__pessoa--acesa { transform: translateY(-3px) scale(1.15); }
 
 .praca__legenda { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--espaco-2); margin: 0 0 var(--espaco-3); padding: 0; list-style: none; }
 .praca__chip {
@@ -707,7 +666,6 @@ li.revelar { height: 100%; }
 @media (max-width: 700px) {
   .ceu { padding-bottom: 96px; }
   .astro { width: 170px; height: 170px; top: -60px; right: -40px; }
-  .dica-astro { display: none; } /* no celular fica o botão fixo do canto */
   .container { padding: 0 var(--espaco-3); }
   .papel { margin-top: -64px; border-radius: 24px; }
   .passagem--aviao { width: 190px; }
