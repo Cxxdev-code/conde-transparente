@@ -1,10 +1,12 @@
 # Conde Transparente — site
 
-Front-end público com as finanças do município de Conde-BA. React + TypeScript + Vite, gráficos com ECharts e rotas com react-router-dom. Os dados vêm da API Spring Boot (`../api`).
+Front-end público com as finanças do município de Conde-BA. Usa React + TypeScript + Vite, gráficos com ECharts e rotas com react-router-dom. Os dados financeiros vêm da API Spring Boot (`../api`), e os dados do município vêm do IBGE (`src/dados/conde.ts`).
+
+No ar em **https://condetransparente.netlify.app**. A produção está explicada em [`../docs/DEPLOY.md`](../docs/DEPLOY.md).
 
 ## Como rodar
 
-Requer Node 20+ e a API rodando em `localhost:8080`.
+Requer Node 20+ e a API rodando em `localhost:8080`. O jeito mais fácil é usar o `..\iniciar-site.ps1`, que sobe os dois. Para rodar só o site:
 
 ```bash
 cd site
@@ -12,9 +14,7 @@ npm install
 npm run dev      # http://localhost:5173
 ```
 
-Em desenvolvimento, o Vite repassa `/api/*` para `http://localhost:8080` (ver `server.proxy` em `vite.config.ts`). O front sempre chama a API com URLs relativas (`/api/...`), nunca com host fixo.
-
-## Build e produção
+Em desenvolvimento, o Vite repassa `/api/*` para `http://localhost:8080` (`server.proxy` em `vite.config.ts`). O site sempre chama a API por URL relativa (`/api/...`). Em produção, quem faz esse repasse é o Caddy (na VPS) ou o `public/_redirects` (na Netlify).
 
 ```bash
 npm run build    # gera site/dist (tsc estrito + vite build)
@@ -22,24 +22,52 @@ npm run lint     # oxlint
 npm run preview  # serve o dist localmente
 ```
 
-Em produção (VPS Hostinger), o nginx serve `site/dist` e faz proxy de `/api` para o Spring Boot no mesmo domínio. Como é uma SPA, o nginx precisa de `try_files $uri /index.html;` para as rotas do react-router.
+## Páginas
+
+| Rota | Conteúdo |
+|---|---|
+| `/` | Resumo do ano, origens da receita, prévia do Sankey e convite para Conheça Conde |
+| `/receitas` | Gráfico de barras animado e detalhe por origem |
+| `/conde` | Bandeira, dados do IBGE, galeria de fotos, religião (Censo 2022), tradições e pratos |
+| `/sobre` | De onde vêm os dados |
+
+O ano escolhido fica em `?ano=2025` e é mantido ao navegar, então os links podem ser compartilhados. Sem o parâmetro, o site usa o ano mais recente de `/api/anos`. Ao trocar de página, a nova página começa do topo.
 
 ## Estrutura
 
 ```
-site/src/
-  api/          tipos.ts (JSON da API) e cliente.ts (fetch + ErroApi + buscarAnos/Resumo/Receitas)
-  hooks/        useApi (carregando/erro/dados) e useAnoSelecionado (ano em ?ano=)
-  utils/        formatar.ts (moeda, moeda compacta, percentual em pt-BR)
-  components/   Layout (cabeçalho, rodapé com a fonte), Grafico (wrapper ECharts), SeletorAno, ListaOrigens, Estado
-  pages/        Inicio, Receitas, Sobre
-  styles/       tokens.css (design tokens) e global.css (estilos que só usam os tokens)
+src/
+  api/          tipos.ts (JSON da API) e cliente.ts (fetch + ErroApi)
+  dados/        conde.ts: IBGE, religião, tradições, fotos e pratos, cada um com fonte
+  hooks/        useApi, useAnoSelecionado, useTema (dia/noite), useRolagem (--rolagem),
+                useVisivel (aparece na tela), useMovimentoReduzido
+  components/   Layout (moldura: céu, coqueiros, praia), Grafico (ECharts), NumeroAnimado,
+                Revelar, ListaOrigens, SeletorAno, ConhecaConde, FeETradicoes, Sabores...
+    cenario/    desenhos SVG animados: Coqueiro, Sol, Ondas, Boi, Aves, Barcos, GuardaSol,
+                Atmosfera (céu que muda com a rolagem) e Noite (lua, estrelas, tartarugas...)
+  pages/        Inicio, Receitas, Conde, Sobre
+  styles/       tokens.css (cores e medidas), global.css, noite.css (modo noite)
+public/
+  fotos/        fotos da cidade e dos pratos
+  _redirects    regras da Netlify
 ```
 
-## Onde mudar o visual
+## Visual e animações
 
-Todas as cores, fontes, espaçamentos e formas são variáveis CSS em **`src/styles/tokens.css`**. `global.css` só consome essas variáveis. As cores dos gráficos também estão lá (`--cor-grafico-*`); o `Grafico` recebe a `option` do ECharts, então cores específicas podem ser lidas dos tokens (ver `pages/Receitas.tsx`).
+- **Cores e medidas:** todas estão em **`src/styles/tokens.css`**. O modo noite troca esses mesmos tokens em `noite.css` (`html[data-tema="noite"]`).
+- **Cenário:** todo em SVG feito no código, sem imagens prontas. As animações dos desenhos usam SMIL (`<animate>`, `<animateTransform>`), que gira em torno de pontos exatos.
+- **Rolagem:** `useRolagem` publica `--rolagem` (de 0 a 1). O CSS usa esse número para trocar a cor do céu e passar o avião, as aves, a chuva e o arco-íris.
+- **Dados animados:**
+  - `NumeroAnimado` conta até o valor exato, e o leitor de tela recebe só o valor final;
+  - `Revelar` faz as seções surgirem ao rolar;
+  - as barras crescem via CSS.
+- **Dia e noite:** o botão fica no canto inferior esquerdo, e clicar no sol também troca, como easter egg escondido. A escolha fica salva no `localStorage`.
+- **Acessibilidade:** com "reduzir movimento" ligado no sistema, o site mostra tudo parado e com os valores finais.
+- **Celular:** abaixo de 1000 px os coqueiros e o tempo das laterais somem. No gráfico de Receitas, abaixo de 640 px, os nomes vão para cima das barras.
 
-## Ano na URL
+## Regras de conteúdo
 
-O ano selecionado fica em `?ano=2025` e é preservado ao navegar pelo menu, então os links são compartilháveis. Sem o parâmetro, usa-se o ano mais recente retornado por `/api/anos`.
+O site publica números oficiais. Por isso:
+- todo número tem fonte (SICONFI ou IBGE) e usa o dado mais recente publicado;
+- os rótulos seguem os nomes dos relatórios oficiais;
+- as fotos e os pratos ficam em `src/dados/conde.ts`, com a confirmação de local, nome e autoria marcada nos comentários.
