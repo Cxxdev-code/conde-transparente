@@ -298,9 +298,9 @@ Cada rota da Sprint 2 lê uma **view diferente**, e cada view precisa da **sua p
    |---|---|---|---|---|---|
    | 2025-1 | 2025 | 1 | Transferências da União | 83605601.13 | 60.74 |
    | 2025-2 | 2025 | 2 | Transferências do Estado | 12234785.34 | 8.89 |
-   | 2025-3 | 2025 | 3 | FUNDEB e outras transferências públicas | 28714516.40 | 20.86 |
-   | 2025-4 | 2025 | 4 | Impostos e taxas municipais | 11113955.24 | 8.07 |
-   | 2025-5 | 2025 | 5 | Outras receitas | 1978666.54 | 1.44 |
+   | 2025-3 | 2025 | 3 | Transferências de outras instituições públicas | 28714516.40 | 20.86 |
+   | 2025-4 | 2025 | 4 | Impostos, taxas e contribuições de melhoria | 11113955.24 | 8.07 |
+   | 2025-5 | 2025 | 5 | Outras receitas (rendimentos de aplicações e demais) | 1978666.54 | 1.44 |
 
 3. **Repository novo** `ReceitaPorOrigemRepository`, com `List<ReceitaPorOrigemEntity> findByAnoOrderByOrdem(Integer ano)`.
 4. **DTOs** no pacote `dto`:
@@ -320,14 +320,18 @@ view (5 linhas) → repository (List com 5 entidades) → service (converte e so
   "ano": 2025,
   "total": 137647524.65,
   "origens": [
-    { "origem": "Transferências da União",                 "valor": 83605601.13, "percentual": 60.74 },
-    { "origem": "Transferências do Estado",                "valor": 12234785.34, "percentual": 8.89 },
-    { "origem": "FUNDEB e outras transferências públicas", "valor": 28714516.40, "percentual": 20.86 },
-    { "origem": "Impostos e taxas municipais",             "valor": 11113955.24, "percentual": 8.07 },
-    { "origem": "Outras receitas",                         "valor": 1978666.54,  "percentual": 1.44 }
+    { "origem": "Transferências da União",                              "valor": 83605601.13, "percentual": 60.74 },
+    { "origem": "Transferências do Estado",                             "valor": 12234785.34, "percentual": 8.89 },
+    { "origem": "Transferências de outras instituições públicas",       "valor": 28714516.40, "percentual": 20.86 },
+    { "origem": "Impostos, taxas e contribuições de melhoria",          "valor": 11113955.24, "percentual": 8.07 },
+    { "origem": "Outras receitas (rendimentos de aplicações e demais)", "valor": 1978666.54,  "percentual": 1.44 }
   ]
 }
 ```
+
+**De onde vem o texto de `origem`:** a própria view escreve o nome de cada grupo, usando os nomes oficiais das linhas do RREO Anexo 01 (migração `V5`). O site deve citar a fonte: *"RREO Anexo 1, declarado pela Prefeitura ao Tesouro Nacional (SICONFI)"*.
+
+**De onde vem o `id` (`"2025-1"`):** é `ano` + `"-"` + `ordem` (1 a 5, o número da origem). **Não** é mês nem bimestre. A view calcula esse texto a cada consulta: ele não fica gravado em lugar nenhum.
 
 **Regras de negócio:**
 - **RN5** O `total` é a soma das origens, calculada no service com `BigDecimal`. Ele deve bater com a `receita` do `/api/resumo` do mesmo ano.
