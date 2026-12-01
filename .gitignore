@@ -13,3 +13,6 @@ __pycache__/
 .idea/
 .vscode/
 *.iml
+
+# Estado local da Netlify CLI
+site/.netlify/

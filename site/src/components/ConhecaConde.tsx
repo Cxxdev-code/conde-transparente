@@ -20,23 +20,24 @@ export default function ConhecaConde() {
 
         <dl className="ficha__dados">
           <div className="ficha__item ficha__item--destaque">
-            <dt>Moradores (Censo 2022)</dt>
-            <dd><NumeroAnimado valor={MUNICIPIO.populacaoCenso2022} formatar={formatarPessoas} duracao={2000} /></dd>
-          </div>
-          <div className="ficha__item ficha__item--destaque">
-            <dt>Estimativa para 2026</dt>
+            <dt>Moradores em 2026 (estimativa)</dt>
             <dd><NumeroAnimado valor={MUNICIPIO.populacaoEstimada2026} formatar={formatarPessoas} duracao={2000} /></dd>
+          </div>
+          <div className="ficha__item">
+            <dt>Moradores no Censo 2022</dt>
+            <dd>{formatarPessoas(MUNICIPIO.populacaoCenso2022)} pessoas (último censo)</dd>
           </div>
           <div className="ficha__item">
             <dt>Área do município</dt>
             <dd>{decimal.format(MUNICIPIO.areaKm2)} km²</dd>
           </div>
           <div className="ficha__item">
-            <dt>Densidade</dt>
-            <dd>{decimal.format(MUNICIPIO.densidade)} moradores por km²</dd>
+            <dt>Densidade em 2026</dt>
+            {/* Calculada: estimativa de 2026 dividida pela área do município */}
+            <dd>{decimal.format(MUNICIPIO.populacaoEstimada2026 / MUNICIPIO.areaKm2)} moradores por km²</dd>
           </div>
           <div className="ficha__item">
-            <dt>PIB (2023)</dt>
+            <dt>PIB (2023, o mais recente)</dt>
             <dd>R$ {decimal.format(MUNICIPIO.pibMilReais2023 / 1000)} milhões</dd>
           </div>
           <div className="ficha__item">
@@ -45,7 +46,9 @@ export default function ConhecaConde() {
           </div>
         </dl>
         <p className="ficha__fonte">
-          Fonte: IBGE — Censo Demográfico 2022, Estimativas de População 2026 e PIB dos Municípios 2023 (o mais recente publicado).
+          Fonte: IBGE — Estimativas de População 2026, Censo Demográfico 2022 (área e último censo) e PIB dos Municípios 2023,
+          o mais recente publicado (o IBGE divulga o PIB municipal com cerca de 2 anos de atraso). Densidade de 2026 calculada
+          pela estimativa dividida pela área.
         </p>
       </Revelar>
 

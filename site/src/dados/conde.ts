@@ -11,7 +11,7 @@ export const MUNICIPIO = {
   populacaoCenso2022: 23654, // Censo 2022 (agregado 4714)
   populacaoEstimada2026: 24484, // Estimativa da população residente 2026 (agregado 6579)
   areaKm2: 931.106, // Censo 2022 (agregado 4714)
-  densidade: 25.4, // habitantes por km², Censo 2022 (agregado 4714)
+  densidade: 25.4, // habitantes por km², Censo 2022 (agregado 4714); o site mostra a de 2026, calculada
   pibMilReais2023: 365282, // PIB dos Municípios 2023, a preços correntes (agregado 5938)
   mesorregiao: 'Nordeste Baiano',
   regiaoImediata: 'Alagoinhas',
