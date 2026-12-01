@@ -242,6 +242,33 @@ Também entrega o histórico de gasto com pessoal e libera o acesso do navegador
   - Cada CT vem com teste do service (Mockito) e do controller (`@WebMvcTest`), no padrão da CT-09.
   - Uma tarefa só fica pronta com `mvn test` verde.
 
+### 🧱 Cada view = uma entidade NOVA (leia antes de começar)
+
+**A `ResumoAnualEntity` não serve para a Sprint 2.** Ela mapeia só a view `resumo_anual`, que tem os totais do ano, e não tem origem, área nem pessoal.
+
+Cada rota da Sprint 2 lê uma **view diferente**, e cada view precisa da **sua própria entidade** e do **seu próprio repository**, do mesmo jeito que você fez na CT-02 e na CT-03:
+
+| CT | View no banco | Entidade nova | Repository novo |
+|---|---|---|---|
+| CT-10 | `receita_por_origem` | `ReceitaPorOrigemEntity` | `ReceitaPorOrigemRepository` |
+| CT-11 | `despesa_por_area` | `DespesaPorAreaEntity` | `DespesaPorAreaRepository` |
+| CT-12 | `despesa_por_subarea` | `DespesaPorSubareaEntity` | `DespesaPorSubareaRepository` |
+| CT-13 | — (reaproveita CT-10 e CT-11) | — | — |
+| CT-14 | `pessoal_lrf` | `PessoalLrfEntity` | `PessoalLrfRepository` |
+
+**De onde vêm essas views?**
+- Elas **já existem no banco**. Foram criadas pelo Flyway na migração `V4__usa_integer_nas_colunas.sql`, em `api/src/main/resources/db/migration`.
+- Abra esse arquivo para ver o SQL de cada uma.
+- Você também pode consultar no pgAdmin, por exemplo: `SELECT * FROM receita_por_origem WHERE ano = 2025;`
+
+**Como mapear (igual à CT-02):**
+- `@Table(name = "nome_da_view")`.
+- Cada coluna vira um campo, e o nome em `snake_case` vira `camelCase`: `cod_funcao` → `codFuncao`. O Spring faz essa conversão sozinho.
+- Tipos: `text` → `String`, `integer` → `Integer`, `numeric` → `BigDecimal`.
+- A coluna `id` vira `@Id private String id;`.
+
+**Uma linha da view = um objeto da entidade.** A view `receita_por_origem` tem **5 linhas por ano**, uma por origem. Então o repository devolve uma `List` com 5 entidades, e o service junta essas 5 num DTO.
+
 > 💡 **Dica de arquitetura (CT-10):** a regra "ano nulo → mais recente; ano inexistente → 404" vai ser usada em 5 rotas. Em vez de copiar, extraia um `AnoService` com `Integer resolverAno(Integer ano)`. Ele usa o `ResumoAnualRepository` (`findFirstByOrderByAnoDesc` e `existsById`). Os outros services recebem o `AnoService` pelo construtor.
 
 ---
@@ -253,9 +280,39 @@ Também entrega o histórico de gasto com pessoal e libera o acesso do navegador
 
 **O que fazer:**
 1. `AnoService` (veja a dica acima). Depois, refatore o `ResumoAnualService` para usá-lo também.
-2. Entidade `ReceitaPorOrigemEntity` e `ReceitaPorOrigemRepository`.
-3. DTOs `ReceitasResponse` e `OrigemReceitaResponse`.
-4. Service, controller e testes.
+2. **Entidade nova** `ReceitaPorOrigemEntity`, mapeando a view `receita_por_origem`:
+
+   | Coluna na view | Tipo no banco | Campo na entidade |
+   |---|---|---|
+   | `id` | text | `@Id String id` (ex.: `"2025-1"`) |
+   | `ano` | integer | `Integer ano` |
+   | `bimestre` | integer | `Integer bimestre` |
+   | `ordem` | integer | `Integer ordem` (1 a 5) |
+   | `origem` | text | `String origem` (ex.: `"Transferências da União"`) |
+   | `valor` | numeric | `BigDecimal valor` |
+   | `percentual` | numeric | `BigDecimal percentual` |
+
+   Como ficam os dados de 2025 (5 linhas = 5 entidades):
+
+   | id | ano | ordem | origem | valor | percentual |
+   |---|---|---|---|---|---|
+   | 2025-1 | 2025 | 1 | Transferências da União | 83605601.13 | 60.74 |
+   | 2025-2 | 2025 | 2 | Transferências do Estado | 12234785.34 | 8.89 |
+   | 2025-3 | 2025 | 3 | Transferências de outras instituições públicas | 28714516.40 | 20.86 |
+   | 2025-4 | 2025 | 4 | Impostos, taxas e contribuições de melhoria | 11113955.24 | 8.07 |
+   | 2025-5 | 2025 | 5 | Outras receitas (rendimentos de aplicações e demais) | 1978666.54 | 1.44 |
+
+3. **Repository novo** `ReceitaPorOrigemRepository`, com `List<ReceitaPorOrigemEntity> findByAnoOrderByOrdem(Integer ano)`.
+4. **DTOs** no pacote `dto`:
+   - `OrigemReceitaResponse(String origem, BigDecimal valor, BigDecimal percentual)`: **um item** da lista.
+   - `ReceitasResponse(Integer ano, BigDecimal total, List<OrigemReceitaResponse> origens)`: a **resposta inteira**.
+   - ⚠️ O campo `origens` **não existe na entidade**. Ele existe só no DTO. Quem monta essa lista é o service, convertendo cada uma das 5 entidades num `OrigemReceitaResponse`.
+5. Service, controller e testes.
+
+**Caminho dos dados:**
+```
+view (5 linhas) → repository (List com 5 entidades) → service (converte e soma) → ReceitasResponse → JSON
+```
 
 **Resposta esperada** (`GET /api/receitas?ano=2025`):
 ```json
@@ -263,14 +320,18 @@ Também entrega o histórico de gasto com pessoal e libera o acesso do navegador
   "ano": 2025,
   "total": 137647524.65,
   "origens": [
-    { "origem": "Transferências da União",                 "valor": 83605601.13, "percentual": 60.74 },
-    { "origem": "Transferências do Estado",                "valor": 12234785.34, "percentual": 8.89 },
-    { "origem": "FUNDEB e outras transferências públicas", "valor": 28714516.40, "percentual": 20.86 },
-    { "origem": "Impostos e taxas municipais",             "valor": 11113955.24, "percentual": 8.07 },
-    { "origem": "Outras receitas",                         "valor": 1978666.54,  "percentual": 1.44 }
+    { "origem": "Transferências da União",                              "valor": 83605601.13, "percentual": 60.74 },
+    { "origem": "Transferências do Estado",                             "valor": 12234785.34, "percentual": 8.89 },
+    { "origem": "Transferências de outras instituições públicas",       "valor": 28714516.40, "percentual": 20.86 },
+    { "origem": "Impostos, taxas e contribuições de melhoria",          "valor": 11113955.24, "percentual": 8.07 },
+    { "origem": "Outras receitas (rendimentos de aplicações e demais)", "valor": 1978666.54,  "percentual": 1.44 }
   ]
 }
 ```
+
+**De onde vem o texto de `origem`:** a própria view escreve o nome de cada grupo, usando os nomes oficiais das linhas do RREO Anexo 01 (migração `V5`). O site deve citar a fonte: *"RREO Anexo 1, declarado pela Prefeitura ao Tesouro Nacional (SICONFI)"*.
+
+**De onde vem o `id` (`"2025-1"`):** é `ano` + `"-"` + `ordem` (1 a 5, o número da origem). **Não** é mês nem bimestre. A view calcula esse texto a cada consulta: ele não fica gravado em lugar nenhum.
 
 **Regras de negócio:**
 - **RN5** O `total` é a soma das origens, calculada no service com `BigDecimal`. Ele deve bater com a `receita` do `/api/resumo` do mesmo ano.
@@ -290,6 +351,20 @@ Também entrega o histórico de gasto com pessoal e libera o acesso do navegador
 **Tipo:** feat · **Tamanho:** M · **View:** `despesa_por_area`
 
 **Contexto:** é o lado direito do Sankey. São 14 áreas (funções de governo), da maior para a menor.
+
+**Entidade nova** `DespesaPorAreaEntity` (view `despesa_por_area`, **uma linha por área**, 14 por ano):
+
+| Coluna na view | Tipo | Campo na entidade |
+|---|---|---|
+| `id` | text | `@Id String id` (ex.: `"2025-12"`) |
+| `ano` | integer | `Integer ano` |
+| `bimestre` | integer | `Integer bimestre` |
+| `cod_funcao` | integer | `Integer codFuncao` (12 = Educação, 10 = Saúde...) |
+| `area` | text | `String area` |
+| `valor` | numeric | `BigDecimal valor` |
+| `percentual` | numeric | `BigDecimal percentual` |
+
+**DTOs:** `AreaDespesaResponse(Integer codFuncao, String area, BigDecimal valor, BigDecimal percentual)` e `DespesasPorAreaResponse(Integer ano, BigDecimal total, List<AreaDespesaResponse> areas)`.
 
 **Resposta esperada** (`GET /api/despesas-por-area?ano=2025`, resumida):
 ```json
@@ -320,6 +395,24 @@ Também entrega o histórico de gasto com pessoal e libera o acesso do navegador
 **Tipo:** feat · **Tamanho:** M · **View:** `despesa_por_subarea`
 
 **Contexto:** quando o usuário clica em "Saúde" no gráfico, o site mostra no que a saúde gastou.
+
+**Entidade nova** `DespesaPorSubareaEntity` (view `despesa_por_subarea`, **uma linha por subárea**):
+
+| Coluna na view | Tipo | Campo na entidade |
+|---|---|---|
+| `id` | text | `@Id String id` |
+| `ano` | integer | `Integer ano` |
+| `bimestre` | integer | `Integer bimestre` |
+| `cod_funcao` | integer | `Integer codFuncao` (a área "dona" da subárea) |
+| `area` | text | `String area` |
+| `subarea` | text | `String subarea` |
+| `valor` | numeric | `BigDecimal valor` |
+
+⚠️ Esta view **não tem** a coluna `percentual`. O DTO tem, e o service calcula (RN8).
+
+**Repository:** `findByAnoAndCodFuncaoOrderByValorDesc(Integer ano, Integer codFuncao)`.
+
+**DTOs:** `SubareaDespesaResponse(String subarea, BigDecimal valor, BigDecimal percentual)` e `SubareasResponse(Integer ano, Integer codFuncao, String area, BigDecimal total, List<SubareaDespesaResponse> subareas)`.
 
 **Resposta esperada** (`GET /api/despesas-por-area/10/subareas?ano=2025`):
 ```json
@@ -400,6 +493,23 @@ Também entrega o histórico de gasto com pessoal e libera o acesso do navegador
 **Tipo:** feat · **Tamanho:** M · **View:** `pessoal_lrf`
 
 **Contexto:** a Lei de Responsabilidade Fiscal limita o gasto com pessoal do Executivo municipal a **54%** da Receita Corrente Líquida. Também existem os limites de alerta (48,6%) e prudencial (51,3%). O site mostra um gráfico de linha com o histórico por quadrimestre.
+
+**Entidade nova** `PessoalLrfEntity` (view `pessoal_lrf`, **uma linha por quadrimestre**: 3 por ano fechado):
+
+| Coluna na view | Tipo | Campo na entidade |
+|---|---|---|
+| `id` | text | `@Id String id` (ex.: `"2025-3"`) |
+| `ano` | integer | `Integer ano` |
+| `quadrimestre` | integer | `Integer quadrimestre` (1, 2 ou 3) |
+| `rcl_ajustada` | numeric | `BigDecimal rclAjustada` |
+| `despesa_pessoal` | numeric | `BigDecimal despesaPessoal` |
+| `percentual` | numeric | `BigDecimal percentual` |
+| `limite_alerta` | numeric | `BigDecimal limiteAlerta` |
+| `limite_prudencial` | numeric | `BigDecimal limitePrudencial` |
+| `limite_maximo` | numeric | `BigDecimal limiteMaximo` |
+| `situacao` | text | `String situacao` |
+
+**DTO:** `PessoalResponse` com os mesmos campos, **sem o `id`**. A rota devolve `List<PessoalResponse>`.
 
 **Resposta esperada** (`GET /api/pessoal`, resumida):
 ```json
