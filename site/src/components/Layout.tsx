@@ -68,7 +68,17 @@ export default function Layout() {
           title={tema === 'dia' ? 'Clique no sol para anoitecer' : 'Clique na lua para amanhecer'}
         >
           {tema === 'dia' ? <Sol animar={animar} className="astro__desenho" /> : <Lua animar={animar} className="astro__desenho" />}
-          <span className="astro__dica" aria-hidden="true">{tema === 'dia' ? 'Clique para anoitecer 🌙' : 'Clique para amanhecer ☀️'}</span>
+        </button>
+
+        {/* Balão fora do sol, com uma seta curva apontando para ele (também troca o tema) */}
+        <button type="button" className="dica-astro" onClick={trocarTema} tabIndex={-1} aria-hidden="true">
+          <span className="dica-astro__texto">
+            {tema === 'dia' ? 'Clique no sol para anoitecer 🌙' : 'Clique na lua para amanhecer ☀️'}
+          </span>
+          <svg className="dica-astro__seta" viewBox="0 0 90 70" focusable="false">
+            <path d="M4 62Q46 64 78 14" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeDasharray="7 7" />
+            <path d="M64 16L80 10L82 28" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </button>
 
         <div className="container ceu__barra">

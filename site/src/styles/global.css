@@ -59,22 +59,42 @@ a { color: var(--cor-primaria); font-weight: 700; }
 .astro__desenho { width: 100%; height: 100%; display: block; animation: surgir-astro 0.8s var(--mola); }
 @keyframes surgir-astro { from { transform: translateY(60px) scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
 
-/* Balãozinho "clique em mim" */
-.astro__dica {
+/* Balão "clique no sol", fora do sol, com seta curva apontando para ele */
+.dica-astro {
   position: absolute;
-  left: -10px;
-  top: 142px;
-  padding: 0.3em 0.8em;
+  z-index: 4;
+  top: 72px;
+  right: calc(max(2%, calc(50% - 640px)) + 155px);
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cor-sol-laranja);
+  font: inherit;
+  cursor: pointer;
+  animation: chamar 2.4s ease-in-out infinite;
+}
+.dica-astro__texto {
+  margin-bottom: -6px;
+  padding: 0.45em 1em;
+  border: 2px solid var(--cor-sol-laranja);
   border-radius: 999px;
   background: var(--cor-papel);
-  color: var(--cor-primaria-escura);
-  box-shadow: var(--sombra);
-  font-size: 0.8rem;
+  color: var(--cor-texto);
+  box-shadow: var(--sombra-forte);
+  font-family: var(--fonte-titulo);
+  font-size: 0.95rem;
   font-weight: 800;
   white-space: nowrap;
-  animation: chamar 3s ease-in-out infinite;
 }
-@keyframes chamar { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-6px) rotate(2deg); } }
+.dica-astro__seta { width: 72px; height: 56px; flex: none; }
+.dica-astro:hover .dica-astro__texto { background: var(--cor-sol); color: #3a2a00; }
+@keyframes chamar {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(6px, -6px); }
+}
 
 .ceu__nuvens, .ceu__gaivotas { position: absolute; inset: 0; pointer-events: none; }
 
@@ -687,7 +707,7 @@ li.revelar { height: 100%; }
 @media (max-width: 700px) {
   .ceu { padding-bottom: 96px; }
   .astro { width: 170px; height: 170px; top: -60px; right: -40px; }
-  .astro__dica { left: 0; bottom: 20px; font-size: 0.7rem; }
+  .dica-astro { display: none; } /* no celular fica o botão fixo do canto */
   .container { padding: 0 var(--espaco-3); }
   .papel { margin-top: -64px; border-radius: 24px; }
   .passagem--aviao { width: 190px; }
