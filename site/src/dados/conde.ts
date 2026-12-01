@@ -117,7 +117,7 @@ export const FOTOS: Foto[] = [
     alt: 'Vista aérea de uma multidão em uma praça à noite, diante de um palco com luzes coloridas',
   },
   {
-    // TODO: confirmar o local. Falésias altas assim são típicas do Conde da Paraíba (Conde-PB).
+    // Local confirmado pelo dono do projeto: Conde, Bahia.
     arquivo: '/fotos/falesia-coqueiros.jpg',
     titulo: 'Coqueiros à beira-mar',
     descricao: 'Do alto, a fileira de coqueiros na areia clara, as pedras na ponta da praia e o mar verde-azulado.',
