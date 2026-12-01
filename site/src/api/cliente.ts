@@ -25,7 +25,27 @@ function montarUrl(caminho: string, params: Record<string, string | number | und
   return query ? `${caminho}?${query}` : caminho
 }
 
+// Esperas entre as tentativas (ms). Cobrem os ~15s em que a API reinicia numa atualização.
+const ESPERAS = [1000, 2000, 4000, 8000]
+
+const esperar = (ms: number) => new Promise((resolver) => setTimeout(resolver, ms))
+
+/** Erros passageiros: sem conexão (0) ou falha do servidor (500+). 404 e 400 não mudam tentando de novo. */
+const ehPassageiro = (erro: unknown) => erro instanceof ErroApi && (erro.status === 0 || erro.status >= 500)
+
+/** Faz a requisição e, se a falha for passageira, tenta de novo algumas vezes antes de desistir. */
 async function get<T>(caminho: string, params?: Record<string, string | number | undefined>): Promise<T> {
+  for (let tentativa = 0; ; tentativa++) {
+    try {
+      return await getUmaVez<T>(caminho, params)
+    } catch (erro) {
+      if (!ehPassageiro(erro) || tentativa >= ESPERAS.length) throw erro
+      await esperar(ESPERAS[tentativa])
+    }
+  }
+}
+
+async function getUmaVez<T>(caminho: string, params?: Record<string, string | number | undefined>): Promise<T> {
   let resposta: Response
   try {
     resposta = await fetch(montarUrl(caminho, params), { headers: { Accept: 'application/json' } })
