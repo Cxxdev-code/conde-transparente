@@ -2,13 +2,15 @@ package br.conde.transparente.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.mock;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.math.BigDecimal;
 import java.util.List;
 
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -16,70 +18,125 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import br.conde.transparente.dto.OrigemReceitaResponse;
+import br.conde.transparente.dto.ReceitasResponse;
 import br.conde.transparente.exception.RecursoNaoEncontradoException;
+import br.conde.transparente.fixture.ReceitaPorOrigemFixture;
+import br.conde.transparente.fixture.ResumoAnualFixture;
 import br.conde.transparente.model.ReceitaPorOrigemEntity;
-import br.conde.transparente.model.ResumoAnualEntity;
 import br.conde.transparente.repository.ReceitaPorOrigemRepository;
 
-@ExtendWith(MockitoExtension.class)
+/**
+ * Teste de UNIDADE do ReceitasOrigemService.
+ *
+ * - Não sobe o Spring e não usa banco: roda em milissegundos.
+ * - O repository e o ResumoAnualService são mocks: nós decidimos o que eles respondem.
+ * - As entidades são REAIS, criadas pela ReceitaPorOrigemFixture.
+ *
+ * Estrutura de cada teste (padrão Given / When / Then):
+ *   given -> prepara o cenário (o que os mocks vão responder)
+ *   when  -> chama o método que está sendo testado
+ *   then  -> confere o resultado e as interações
+ */
+@ExtendWith(MockitoExtension.class) // Liga o Mockito no JUnit 5: ele cria os @Mock e o @InjectMocks.
 class ReceitasOrigemServiceTest {
 
+    // Dublê do repository da view receita_por_origem.
     @Mock
     private ReceitaPorOrigemRepository receitaPorOrigemRepository;
 
+    // Dublê do service do resumo: é ele que sabe qual é o ano mais recente.
     @Mock
     private ResumoAnualService resumoAnualService;
 
+    // Objeto REAL do service, com os dois mocks acima injetados pelo construtor.
     @InjectMocks
     private ReceitasOrigemService receitasOrigemService;
 
-    @Test
-    void deveMontarRespostaComTotalEOrigensNaOrdemDoRepository() {
-        ReceitaPorOrigemEntity uniao = receita("Transferências da União", "10.25", "70.00");
-        ReceitaPorOrigemEntity estado = receita("Transferências do Estado", "4.40", "30.00");
-        when(receitaPorOrigemRepository.findByAnoOrderByOrdem(2025))
-                .thenReturn(List.of(uniao, estado));
+    @Nested
+    @DisplayName("buscarReceitasPorOrigem(ano)")
+    class BuscarReceitasPorOrigem {
 
-        var resposta = receitasOrigemService.buscarReceitasPorOrigem(2025);
+        @Test
+        @DisplayName("com ano existente: devolve ano, total e as 5 origens na ordem")
+        void deveMontarRespostaQuandoAnoExiste() {
+            // given
+            List<ReceitaPorOrigemEntity> origens2025 = ReceitaPorOrigemFixture.origensDoAno(2025);
+            when(receitaPorOrigemRepository.findByAnoOrderByOrdem(2025)).thenReturn(origens2025);
 
-        assertThat(resposta.ano()).isEqualTo(2025);
-        assertThat(resposta.total()).isEqualByComparingTo("14.65");
-        assertThat(resposta.origens())
-                .extracting(OrigemReceitaResponse::origem)
-                .containsExactly("Transferências da União", "Transferências do Estado");
-        assertThat(resposta.origens().get(0).valor()).isEqualByComparingTo("10.25");
-        assertThat(resposta.origens().get(0).percentual()).isEqualByComparingTo("70.00");
-    }
+            // when
+            ReceitasResponse resultado = receitasOrigemService.buscarReceitasPorOrigem(2025);
 
-    @Test
-    void deveUsarAnoMaisRecenteQuandoAnoNaoInformado() {
-        ResumoAnualEntity resumo = mock(ResumoAnualEntity.class);
-        when(resumoAnualService.buscarResumoAnual(null)).thenReturn(resumo);
-        when(resumo.getAno()).thenReturn(2026);
-        ReceitaPorOrigemEntity uniao = receita("Transferências da União", "1.00", "100.00");
-        when(receitaPorOrigemRepository.findByAnoOrderByOrdem(2026))
-                .thenReturn(List.of(uniao));
+            // then
+            assertThat(resultado.ano()).isEqualTo(2025);
+            assertThat(resultado.origens())
+                    .extracting(OrigemReceitaResponse::origem)
+                    .containsExactly(
+                            "Transferências da União",
+                            "Transferências do Estado",
+                            "Transferências de outras instituições públicas",
+                            "Impostos, taxas e contribuições de melhoria",
+                            "Outras receitas (rendimentos de aplicações e demais)");
+            // Com ano informado, o service NÃO deve procurar o mais recente.
+            verify(resumoAnualService, never()).buscarResumoAnual(any());
+        }
 
-        var resposta = receitasOrigemService.buscarReceitasPorOrigem(null);
+        @Test
+        @DisplayName("total: é a soma dos valores das origens (RN5)")
+        void deveSomarOsValoresDasOrigensNoTotal() {
+            // given
+            when(receitaPorOrigemRepository.findByAnoOrderByOrdem(2025))
+                    .thenReturn(ReceitaPorOrigemFixture.origensDoAno(2025));
 
-        assertThat(resposta.ano()).isEqualTo(2026);
-        verify(receitaPorOrigemRepository).findByAnoOrderByOrdem(2026);
-    }
+            // when
+            ReceitasResponse resultado = receitasOrigemService.buscarReceitasPorOrigem(2025);
 
-    @Test
-    void deveLancarExcecaoQuandoNaoHaReceitasParaOAno() {
-        when(receitaPorOrigemRepository.findByAnoOrderByOrdem(1990)).thenReturn(List.of());
+            // then: isEqualByComparingTo ignora a escala do BigDecimal (137647524.65 == 137647524.650)
+            assertThat(resultado.total()).isEqualByComparingTo("137647524.65");
+        }
 
-        assertThatThrownBy(() -> receitasOrigemService.buscarReceitasPorOrigem(1990))
-                .isInstanceOf(RecursoNaoEncontradoException.class)
-                .hasMessage("Não há dados de receitas por origem para o ano 1990");
-    }
+        @Test
+        @DisplayName("conversão: cada entidade vira um item com origem, valor e percentual")
+        void deveConverterEntidadeEmOrigemReceitaResponse() {
+            // given
+            ReceitaPorOrigemEntity uniao = ReceitaPorOrigemFixture.umaOrigem(
+                    2025, 1, "Transferências da União", "83605601.13", "60.74");
+            when(receitaPorOrigemRepository.findByAnoOrderByOrdem(2025)).thenReturn(List.of(uniao));
 
-    private ReceitaPorOrigemEntity receita(String origem, String valor, String percentual) {
-        ReceitaPorOrigemEntity receita = mock(ReceitaPorOrigemEntity.class);
-        when(receita.getOrigem()).thenReturn(origem);
-        when(receita.getValor()).thenReturn(new BigDecimal(valor));
-        when(receita.getPercentual()).thenReturn(new BigDecimal(percentual));
-        return receita;
+            // when
+            OrigemReceitaResponse item = receitasOrigemService.buscarReceitasPorOrigem(2025).origens().get(0);
+
+            // then
+            assertThat(item.origem()).isEqualTo("Transferências da União");
+            assertThat(item.valor()).isEqualByComparingTo("83605601.13");
+            assertThat(item.percentual()).isEqualByComparingTo("60.74");
+        }
+
+        @Test
+        @DisplayName("sem ano: usa o ano mais recente do resumo")
+        void deveUsarAnoMaisRecenteQuandoAnoNaoInformado() {
+            // given
+            when(resumoAnualService.buscarResumoAnual(null)).thenReturn(ResumoAnualFixture.umResumoDoAno(2026));
+            when(receitaPorOrigemRepository.findByAnoOrderByOrdem(2026))
+                    .thenReturn(ReceitaPorOrigemFixture.origensDoAno(2026));
+
+            // when
+            ReceitasResponse resultado = receitasOrigemService.buscarReceitasPorOrigem(null);
+
+            // then
+            assertThat(resultado.ano()).isEqualTo(2026);
+            verify(receitaPorOrigemRepository).findByAnoOrderByOrdem(2026);
+        }
+
+        @Test
+        @DisplayName("ano sem dados: lança RecursoNaoEncontradoException")
+        void deveLancarExcecaoQuandoNaoHaReceitasParaOAno() {
+            // given
+            when(receitaPorOrigemRepository.findByAnoOrderByOrdem(1990)).thenReturn(List.of());
+
+            // when + then (a exceção acontece durante a chamada, então os dois andam juntos)
+            assertThatThrownBy(() -> receitasOrigemService.buscarReceitasPorOrigem(1990))
+                    .isInstanceOf(RecursoNaoEncontradoException.class)
+                    .hasMessage("Não há dados de receitas por origem para o ano 1990");
+        }
     }
 }
