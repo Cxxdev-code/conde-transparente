@@ -542,8 +542,8 @@ a { color: var(--cor-primaria); font-weight: 700; }
 .polaroide__moldura img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 1.2s var(--suave); }
 .polaroide:hover .polaroide__moldura img { transform: scale(1.1); }
 .polaroide figcaption { display: grid; gap: 2px; margin-top: var(--espaco-3); }
-.polaroide figcaption strong { font-family: var(--fonte-titulo); font-size: 1.15rem; color: var(--cor-primaria-escura); }
-.polaroide figcaption span { font-size: var(--tamanho-pequeno); color: var(--cor-texto-suave); }
+.polaroide figcaption strong { font-family: var(--fonte-titulo); font-size: 1.15rem; color: #08506a; } /* cor fixa: o papel da foto é sempre claro, de dia e de noite */
+.polaroide figcaption span { font-size: var(--tamanho-pequeno); color: #5e5044; }
 
 @media (max-width: 700px) {
   .ficha { grid-template-columns: 1fr; justify-items: center; }

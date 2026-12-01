@@ -57,7 +57,7 @@ function Aviao({ animar }: Props) {
           <animateTransform attributeName="transform" type="translate" dur="0.8s" repeatCount="indefinite" values="0 0;0 2;0 0" />
         )}
         <rect x="140" y="22" width="110" height="28" rx="4" fill="#fffbf2" stroke="var(--cor-moldura)" strokeWidth="2" />
-        <text x="195" y="41" textAnchor="middle" fontWeight="800" fontSize="15" fill="var(--cor-primaria)"
+        <text x="195" y="41" textAnchor="middle" fontWeight="800" fontSize="15" fill="#0b6e8f"
           style={{ fontFamily: 'var(--fonte-titulo)' }}>
           Conde-BA ☀
         </text>
