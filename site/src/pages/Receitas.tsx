@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { EChartsOption } from 'echarts'
 import { buscarReceitas } from '../api/cliente.ts'
 import type { Receitas as DadosReceitas } from '../api/tipos.ts'
@@ -15,9 +15,11 @@ import { formatarMoeda, formatarMoedaCompacta, formatarPercentual } from '../uti
 
 const lerCor = (nome: string) => getComputedStyle(document.documentElement).getPropertyValue(nome).trim()
 
-function opcaoBarras(dados: DadosReceitas, tema: Tema): EChartsOption {
+// Celular: os nomes vão para cima de cada barra, para as barras usarem a largura toda.
+function opcaoBarras(dados: DadosReceitas, tema: Tema, estreito: boolean): EChartsOption {
   const cores = [1, 2, 3, 4, 5].map((n) => lerCor(`--cor-grafico-${n}`))
   const texto = lerCor('--cor-texto')
+  const textoSuave = lerCor('--cor-texto-suave')
   const fonte = lerCor('--fonte-base')
 
   // A ordem da API (1 a 5) define a cor; o gráfico mostra da maior para a menor.
@@ -27,7 +29,9 @@ function opcaoBarras(dados: DadosReceitas, tema: Tema): EChartsOption {
 
   return {
     textStyle: { fontFamily: fonte, color: texto },
-    grid: { left: 8, right: 90, top: 10, bottom: 10, containLabel: true },
+    grid: estreito
+      ? { left: 4, right: 62, top: 26, bottom: 6, containLabel: true }
+      : { left: 8, right: 90, top: 10, bottom: 10, containLabel: true },
     tooltip: {
       trigger: 'item',
       backgroundColor: lerCor('--cor-papel'),
@@ -39,23 +43,34 @@ function opcaoBarras(dados: DadosReceitas, tema: Tema): EChartsOption {
         return `<strong>${item.origem}</strong><br/>${formatarMoeda(item.valor)} · ${formatarPercentual(item.percentual)}`
       },
     },
-    xAxis: { type: 'value', axisLabel: { formatter: (v: number) => formatarMoedaCompacta(v) }, splitLine: { lineStyle: { type: 'dashed', color: lerCor('--cor-borda') } } },
+    xAxis: {
+      type: 'value',
+      axisLabel: { show: !estreito, color: textoSuave, formatter: (v: number) => formatarMoedaCompacta(v) },
+      splitLine: { lineStyle: { type: 'dashed', color: lerCor('--cor-borda') } },
+    },
     yAxis: {
       type: 'category',
       data: itens.map((o) => o.origem),
       axisTick: { show: false },
       axisLine: { lineStyle: { color: lerCor('--cor-moldura') } },
-      axisLabel: { width: 190, overflow: 'break', fontWeight: 600 },
+      axisLabel: estreito
+        ? // dentro do gráfico, alinhado à esquerda e acima da barra
+          { inside: true, align: 'left', verticalAlign: 'bottom', padding: [0, 0, 16, 2], color: texto, fontWeight: 700, fontSize: 12, width: Math.max(160, window.innerWidth - 150), overflow: 'truncate' }
+        : { width: 190, overflow: 'break', fontWeight: 600, color: texto },
     },
     series: [
       {
         type: 'bar',
-        barWidth: '58%',
+        barWidth: estreito ? '34%' : '58%',
         data: itens.map((o) => ({
           value: o.valor,
           itemStyle: { color: o.cor, borderRadius: [0, 12, 12, 0] },
         })),
-        label: { show: true, position: 'right', fontWeight: 800, formatter: (p) => formatarMoedaCompacta(Number(p.value)) },
+        // textBorderWidth 0: sem o contorno claro padrão, que de noite parecia texto duplicado
+        label: {
+          show: true, position: 'right', fontWeight: 800, color: texto, textBorderWidth: 0,
+          fontSize: estreito ? 11 : 12, formatter: (p) => formatarMoedaCompacta(Number(p.value)),
+        },
         emphasis: { focus: 'self', itemStyle: { shadowBlur: 16, shadowColor: tema === 'noite' ? 'rgba(124,198,232,0.5)' : 'rgba(11,110,143,0.35)' } },
         showBackground: true,
         backgroundStyle: { color: lerCor('--cor-trilho'), borderRadius: [0, 12, 12, 0] },
@@ -70,11 +85,29 @@ function opcaoBarras(dados: DadosReceitas, tema: Tema): EChartsOption {
   }
 }
 
+const CONSULTA_ESTREITA = '(max-width: 640px)'
+
+/** true em telas de celular; acompanha quando a pessoa gira o aparelho. */
+function useTelaEstreita(): boolean {
+  const [estreito, setEstreito] = useState(() => window.matchMedia(CONSULTA_ESTREITA).matches)
+  useEffect(() => {
+    const media = window.matchMedia(CONSULTA_ESTREITA)
+    const aoMudar = () => setEstreito(media.matches)
+    media.addEventListener('change', aoMudar)
+    return () => media.removeEventListener('change', aoMudar)
+  }, [])
+  return estreito
+}
+
 export default function Receitas() {
   const { anos, ano, definirAno } = useAnoSelecionado()
   const receitas = useApi(ano ? () => buscarReceitas(ano) : null, [ano])
   const tema = useTema() // as cores do gráfico mudam de dia para noite
-  const option = useMemo(() => (receitas.dados ? opcaoBarras(receitas.dados, tema) : null), [receitas.dados, tema])
+  const estreito = useTelaEstreita()
+  const option = useMemo(
+    () => (receitas.dados ? opcaoBarras(receitas.dados, tema, estreito) : null),
+    [receitas.dados, tema, estreito],
+  )
 
   if (anos.erro) return <Erro erro={anos.erro} />
   if (anos.carregando || !anos.dados) return <Carregando />
