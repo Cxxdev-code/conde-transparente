@@ -17,7 +17,7 @@ controller → service → repository → banco
 - **R1.2** O controller **nunca** chama o repository direto.
 - **R1.3** Regras ("ano não existe", "ano padrão é o mais recente") ficam **no service**.
 - **R1.4** O repository só acessa dados. Nada de lógica.
-- **R1.5** Pacotes: `controller`, `service`, `repository`, `model` (e `dto`, `exception` quando surgirem).
+- **R1.5** Pacotes: `controller`, `service`, `repository`, `model` (e `dto`, `exception`, `config` quando surgirem).
 
 ### 2. Código
 - **R2.1** Nomes do domínio em **português** (`ResumoAnual`, `receita`, `buscarPorAno`). Sufixos técnicos em inglês (`Controller`, `Service`, `Repository`).
@@ -169,7 +169,7 @@ controller → service → repository → banco
 **Critérios de aceite:**
 - [ ] Devolve uma lista em ordem crescente: `[2023, 2024, 2025, 2026]`
 - [ ] Reutiliza a view `resumo_anual` (não precisa de entidade nova)
-- [ ] Dica: dá para resolver com `@Query("select r.ano from ResumoAnual r order by r.ano")`
+- [ ] Dica: dá para resolver com `@Query("select r.ano from ResumoAnualEntity r order by r.ano")`
 
 ---
 
@@ -212,16 +212,234 @@ controller → service → repository → banco
 
 ---
 
-## 🗂️ Sprint 2 — Gráfico de fluxo (prévia; detalhamos depois)
+## 🏃 Sprint 2 — Gráfico de fluxo do dinheiro
 
-| ID | Tarefa | View |
-|---|---|---|
-| CT-10 | `GET /api/receitas?ano=` — de onde vem o dinheiro | `receita_por_origem` |
-| CT-11 | `GET /api/despesas-por-area?ano=` — para onde vai | `despesa_por_area` |
-| CT-12 | `GET /api/despesas-por-area/{codFuncao}/subareas?ano=` — detalhe ao clicar | `despesa_por_subarea` |
-| CT-13 | `GET /api/fluxo?ano=` — junta tudo num **DTO** para o Sankey | várias |
-| CT-14 | `GET /api/pessoal` — histórico do gasto com pessoal x limites da LRF | `pessoal_lrf` |
-| CT-15 | Configurar CORS para o front-end | — |
+**Objetivo da sprint:** entregar ao front-end tudo o que ele precisa para desenhar o gráfico **Sankey**:
+
+```
+ DE ONDE VEM                      PARA ONDE VAI
+ Transferências da União ──┐   ┌── Educação ──┬── Ensino Fundamental
+ Transferências do Estado ─┼─► Prefeitura ─┼── Saúde ─────┼── Atenção Básica
+ Impostos municipais ──────┘   └── ...       └── ...
+```
+
+Também entrega o histórico de gasto com pessoal e libera o acesso do navegador (CORS).
+
+### 📌 Regras da sprint (valem para CT-10 a CT-14)
+
+- **RN4: ano opcional, igual ao `/api/resumo`.**
+  - Sem `?ano=`, a rota usa o ano mais recente.
+  - Com um ano que não existe, devolve `404`.
+  - Com `?ano=abc`, devolve `400`, e isso o `TratamentoGlobalDeErros` já resolve.
+- **R6.1: a resposta é um DTO, não a entidade.**
+  - As entidades da Sprint 2 repetem `id`, `ano` e `bimestre` em cada linha. Isso é formato de banco, não de API.
+  - Crie *records* no pacote `dto`, com o sufixo `Response`. Exemplos: `ReceitasResponse` e `OrigemReceitaResponse`.
+  - A conversão de entidade para DTO fica **no service**.
+- **R6.2: entidades seguem o padrão da Sprint 1.**
+  - Use `@Entity`, `@Immutable`, `@Getter` e `@NoArgsConstructor(access = PROTECTED)`.
+  - Cada view tem uma coluna `id` (texto, por exemplo `"2025-12"`): ela vira o `@Id String id`.
+- **R6.3: testes fazem parte da tarefa.**
+  - Cada CT vem com teste do service (Mockito) e do controller (`@WebMvcTest`), no padrão da CT-09.
+  - Uma tarefa só fica pronta com `mvn test` verde.
+
+> 💡 **Dica de arquitetura (CT-10):** a regra "ano nulo → mais recente; ano inexistente → 404" vai ser usada em 5 rotas. Em vez de copiar, extraia um `AnoService` com `Integer resolverAno(Integer ano)`. Ele usa o `ResumoAnualRepository` (`findFirstByOrderByAnoDesc` e `existsById`). Os outros services recebem o `AnoService` pelo construtor.
+
+---
+
+### CT-10 · Rota `GET /api/receitas?ano=` (de onde vem o dinheiro)
+**Tipo:** feat · **Tamanho:** M · **View:** `receita_por_origem`
+
+**Contexto:** é o lado esquerdo do Sankey. As origens são sempre 5, na ordem da coluna `ordem`.
+
+**O que fazer:**
+1. `AnoService` (veja a dica acima). Depois, refatore o `ResumoAnualService` para usá-lo também.
+2. Entidade `ReceitaPorOrigemEntity` e `ReceitaPorOrigemRepository`.
+3. DTOs `ReceitasResponse` e `OrigemReceitaResponse`.
+4. Service, controller e testes.
+
+**Resposta esperada** (`GET /api/receitas?ano=2025`):
+```json
+{
+  "ano": 2025,
+  "total": 137647524.65,
+  "origens": [
+    { "origem": "Transferências da União",                 "valor": 83605601.13, "percentual": 60.74 },
+    { "origem": "Transferências do Estado",                "valor": 12234785.34, "percentual": 8.89 },
+    { "origem": "FUNDEB e outras transferências públicas", "valor": 28714516.40, "percentual": 20.86 },
+    { "origem": "Impostos e taxas municipais",             "valor": 11113955.24, "percentual": 8.07 },
+    { "origem": "Outras receitas",                         "valor": 1978666.54,  "percentual": 1.44 }
+  ]
+}
+```
+
+**Regras de negócio:**
+- **RN5** O `total` é a soma das origens, calculada no service com `BigDecimal`. Ele deve bater com a `receita` do `/api/resumo` do mesmo ano.
+
+**Critérios de aceite:**
+- [ ] `GET /api/receitas?ano=2025` → `200` com o JSON acima
+- [ ] `GET /api/receitas` → `200` com o ano 2026
+- [ ] `GET /api/receitas?ano=1990` → `404` · `?ano=abc` → `400`
+- [ ] As origens vêm na ordem 1 a 5 (dica: `findByAnoOrderByOrdem(Integer ano)`)
+- [ ] O `/api/resumo` continua funcionando depois da refatoração (os testes da CT-09 continuam verdes)
+
+> 💡 **Somar `BigDecimal` com stream:** `lista.stream().map(Entidade::getValor).reduce(BigDecimal.ZERO, BigDecimal::add)`
+
+---
+
+### CT-11 · Rota `GET /api/despesas-por-area?ano=` (para onde vai o dinheiro)
+**Tipo:** feat · **Tamanho:** M · **View:** `despesa_por_area`
+
+**Contexto:** é o lado direito do Sankey. São 14 áreas (funções de governo), da maior para a menor.
+
+**Resposta esperada** (`GET /api/despesas-por-area?ano=2025`, resumida):
+```json
+{
+  "ano": 2025,
+  "total": 142685168.25,
+  "areas": [
+    { "codFuncao": 12, "area": "Educação",      "valor": 62063803.92, "percentual": 43.50 },
+    { "codFuncao": 10, "area": "Saúde",         "valor": 24167894.78, "percentual": 16.94 },
+    { "codFuncao": 4,  "area": "Administração", "valor": 21717067.28, "percentual": 15.22 }
+  ]
+}
+```
+
+**Regras de negócio:**
+- **RN6** O valor é a despesa **liquidada** (serviço entregue), o mesmo critério do `saldo` no resumo.
+- **RN7** O `total` deve bater com a `despesaLiquidada` do `/api/resumo` do mesmo ano.
+
+**Critérios de aceite:**
+- [ ] `GET /api/despesas-por-area?ano=2025` → `200`, com 14 áreas e Educação primeiro
+- [ ] Ordenado por `valor` decrescente (dica: `findByAnoOrderByValorDesc`)
+- [ ] Sem ano → 2026 · `?ano=1990` → `404` · `?ano=abc` → `400`
+- [ ] Os percentuais somam 100,00
+
+---
+
+### CT-12 · Rota `GET /api/despesas-por-area/{codFuncao}/subareas?ano=` (detalhe ao clicar)
+**Tipo:** feat · **Tamanho:** M · **View:** `despesa_por_subarea`
+
+**Contexto:** quando o usuário clica em "Saúde" no gráfico, o site mostra no que a saúde gastou.
+
+**Resposta esperada** (`GET /api/despesas-por-area/10/subareas?ano=2025`):
+```json
+{
+  "ano": 2025,
+  "codFuncao": 10,
+  "area": "Saúde",
+  "total": 24167894.78,
+  "subareas": [
+    { "subarea": "Atenção Básica",                        "valor": 11839238.96, "percentual": 48.99 },
+    { "subarea": "Assistência Hospitalar e Ambulatorial", "valor": 6499443.97,  "percentual": 26.89 },
+    { "subarea": "Administração Geral",                   "valor": 4912588.85,  "percentual": 20.33 },
+    { "subarea": "Vigilância Epidemiológica",             "valor": 507869.81,   "percentual": 2.10 },
+    { "subarea": "Demais Subfunções",                     "valor": 384849.19,   "percentual": 1.59 },
+    { "subarea": "Suporte Profilático e Terapêutico",     "valor": 23904.00,    "percentual": 0.10 }
+  ]
+}
+```
+
+**Regras de negócio:**
+- **RN8** O `percentual` é em relação ao total **da área**, não da prefeitura. A view não traz esse percentual: calcule no service.
+- **RN9** O `codFuncao` vai no **caminho** (`@PathVariable`) porque identifica um recurso. O `ano` continua sendo filtro (`@RequestParam`). Isso segue a R3.3.
+- **RN10** Área que não existe naquele ano → `404` com a mensagem `"Não há despesas da área 99 em 2025"`.
+
+**Critérios de aceite:**
+- [ ] `GET /api/despesas-por-area/10/subareas?ano=2025` → `200` com o JSON acima
+- [ ] `GET /api/despesas-por-area/99/subareas?ano=2025` → `404` no formato padrão
+- [ ] `GET /api/despesas-por-area/abc/subareas` → `400`
+- [ ] A soma das subáreas é igual ao valor da área no CT-11 (24.167.894,78 para Saúde em 2025)
+
+> 💡 **Percentual com `BigDecimal`:** `valor.multiply(CEM).divide(total, 2, RoundingMode.HALF_UP)`. Sem o `RoundingMode`, a divisão de uma dízima lança `ArithmeticException`. Guarde o `CEM` como constante (R2.2).
+
+---
+
+### CT-13 · Rota `GET /api/fluxo?ano=` (dados prontos para o Sankey)
+**Tipo:** feat · **Tamanho:** G · **Pacotes:** `dto`, `service`, `controller`
+
+**Contexto:** bibliotecas de gráfico Sankey (D3, ECharts, Google Charts) esperam **nós** e **ligações**. Esta rota entrega os dados nesse formato, para o front-end só desenhar.
+
+**Resposta esperada** (`GET /api/fluxo?ano=2025`, resumida):
+```json
+{
+  "ano": 2025,
+  "receita": 137647524.65,
+  "despesa": 142685168.25,
+  "saldo": -5037643.60,
+  "nos": [
+    { "id": "origem-1",   "nome": "Transferências da União" },
+    { "id": "deficit",    "nome": "Gasto acima da receita" },
+    { "id": "prefeitura", "nome": "Prefeitura de Conde" },
+    { "id": "area-12",    "nome": "Educação" }
+  ],
+  "ligacoes": [
+    { "origem": "origem-1",   "destino": "prefeitura", "valor": 83605601.13 },
+    { "origem": "deficit",    "destino": "prefeitura", "valor": 5037643.60 },
+    { "origem": "prefeitura", "destino": "area-12",    "valor": 62063803.92 }
+  ]
+}
+```
+
+**Regras de negócio:**
+- **RN11** O fluxo tem 3 colunas: **origens → "prefeitura" → áreas**.
+- **RN12 (balanço):** num Sankey, o que entra no nó do meio precisa ser igual ao que sai.
+  - Se a despesa for **maior** que a receita, crie a origem `deficit` ("Gasto acima da receita") com a diferença.
+  - Se a receita for **maior**, crie o destino `superavit` ("Sobra do ano") com a diferença.
+  - Se forem iguais, não crie nenhum dos dois.
+- **RN13** Ligações com valor zero não entram.
+
+**Critérios de aceite:**
+- [ ] O `FluxoService` **reaproveita** os services do CT-10 e do CT-11, sem acessar repository direto. Um service chamando outro é permitido; o controller chamando repository, não (R1.2).
+- [ ] Em 2025 (déficit), aparece a origem `deficit` com 5.037.643,60
+- [ ] Teste de unidade cobrindo os 3 casos da RN12: déficit, superávit e empate
+- [ ] Soma das ligações que **entram** em `prefeitura` = soma das que **saem**
+
+---
+
+### CT-14 · Rota `GET /api/pessoal?ano=` (gasto com pessoal x limites da LRF)
+**Tipo:** feat · **Tamanho:** M · **View:** `pessoal_lrf`
+
+**Contexto:** a Lei de Responsabilidade Fiscal limita o gasto com pessoal do Executivo municipal a **54%** da Receita Corrente Líquida. Também existem os limites de alerta (48,6%) e prudencial (51,3%). O site mostra um gráfico de linha com o histórico por quadrimestre.
+
+**Resposta esperada** (`GET /api/pessoal`, resumida):
+```json
+[
+  { "ano": 2023, "quadrimestre": 1, "rclAjustada": 94423786.44, "despesaPessoal": 56090958.98,
+    "percentual": 59.40, "limiteAlerta": 48.60, "limitePrudencial": 51.30, "limiteMaximo": 54.00,
+    "situacao": "Acima do limite máximo" },
+  { "ano": 2024, "quadrimestre": 2, "...": "...", "percentual": 46.75, "situacao": "Dentro dos limites" }
+]
+```
+
+**Regras de negócio:**
+- **RN14** Esta rota é uma **série histórica**:
+  - Sem `ano`, devolve **todos** os quadrimestres (11 hoje), e não só o ano mais recente. É uma exceção à RN4, documentada aqui.
+  - Com `?ano=2025`, devolve só os 3 quadrimestres de 2025.
+  - Ano inexistente → `404`.
+- **RN15** Ordenado por ano e quadrimestre, do mais antigo para o mais novo.
+
+**Critérios de aceite:**
+- [ ] `GET /api/pessoal` → `200`, com 11 itens e 2023-1 primeiro
+- [ ] `GET /api/pessoal?ano=2025` → 3 itens · `?ano=1990` → `404`
+- [ ] Dinheiro e percentuais em `BigDecimal` (R2.3)
+- [ ] Dica: `findAllByOrderByAnoAscQuadrimestreAsc()` e `findByAnoOrderByQuadrimestre(Integer ano)`
+
+---
+
+### CT-15 · Configurar CORS para o front-end
+**Tipo:** chore · **Tamanho:** P · **Pacote:** `config`
+
+**Contexto:** o front-end vai rodar em outro endereço (por exemplo `http://localhost:5173`, no Vite). Por segurança, o navegador bloqueia chamadas para outra origem, a não ser que a API autorize. Essa autorização é o **CORS**.
+
+**O que fazer:**
+1. Uma classe `CorsConfig implements WebMvcConfigurer` com `addCorsMappings`.
+2. A origem permitida vem de uma propriedade, não fica no código. Peça ao Claude a propriedade `app.cors.origens-permitidas` no `application.properties` e no `.env`.
+
+**Critérios de aceite:**
+- [ ] Libera só `/api/**`, só o método `GET` e só a origem configurada (nada de `*`)
+- [ ] `curl -H "Origin: http://localhost:5173" -I http://localhost:8080/api/anos` → resposta com `Access-Control-Allow-Origin: http://localhost:5173`
+- [ ] Com `Origin: http://site-malicioso.com` → **sem** esse cabeçalho
+- [ ] Teste com `MockMvc` cobrindo os dois casos acima
 
 ---
 
@@ -238,5 +456,11 @@ controller → service → repository → banco
 | CT-07 | `GET /api/anos` | ✅ Pronto |
 | CT-08 | Tratamento global de erros | ✅ Pronto |
 | CT-09 | Testes | ✅ Pronto |
+| CT-10 | `GET /api/receitas` | ⬜ A fazer |
+| CT-11 | `GET /api/despesas-por-area` | ⬜ A fazer |
+| CT-12 | `GET /api/despesas-por-area/{codFuncao}/subareas` | ⬜ A fazer |
+| CT-13 | `GET /api/fluxo` (Sankey) | ⬜ A fazer |
+| CT-14 | `GET /api/pessoal` | ⬜ A fazer |
+| CT-15 | CORS | ⬜ A fazer |
 
 Legenda: ⬜ A fazer · 🟨 Em andamento · 🟦 Em revisão · ✅ Pronto
