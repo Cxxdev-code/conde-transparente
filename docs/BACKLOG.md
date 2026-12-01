@@ -566,7 +566,7 @@ view (5 linhas) → repository (List com 5 entidades) → service (converte e so
 | CT-07 | `GET /api/anos` | ✅ Pronto |
 | CT-08 | Tratamento global de erros | ✅ Pronto |
 | CT-09 | Testes | ✅ Pronto |
-| CT-10 | `GET /api/receitas` | ⬜ A fazer |
+| CT-10 | `GET /api/receitas` | ✅ Pronto |
 | CT-11 | `GET /api/despesas-por-area` | ⬜ A fazer |
 | CT-12 | `GET /api/despesas-por-area/{codFuncao}/subareas` | ⬜ A fazer |
 | CT-13 | `GET /api/fluxo` (Sankey) | ⬜ A fazer |
