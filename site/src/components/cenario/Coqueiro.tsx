@@ -120,9 +120,12 @@ export default function Coqueiro({ animar, className }: Props) {
           {FORMAS.map((f, i) => (
             <g key={i}>
               {animar && (
+                // Balanço normal com uma rajada de vento mais forte no meio do ciclo.
                 <animateTransform attributeName="transform" type="rotate" repeatCount="indefinite"
-                  dur={`${3.2 + (i % 4) * 0.6}s`} begin={`${-(i * 0.37).toFixed(2)}s`}
-                  values="-3 0 0;4 0 0;-3 0 0" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" />
+                  dur={`${7 + (i % 4) * 0.5}s`} begin={`${-(i * 0.23).toFixed(2)}s`}
+                  values="-3 0 0;4 0 0;-2 0 0;10 0 0;6 0 0;-3 0 0" keyTimes="0;0.22;0.45;0.62;0.72;1"
+                  calcMode="spline"
+                  keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.3 0 0.4 1;0.45 0 0.55 1;0.45 0 0.55 1" />
               )}
               <g transform={`${f.espelhada ? 'scale(-1 1) ' : ''}rotate(${f.angulo})`}>
                 <path d={f.cima} fill="var(--cor-folha-clara)" />
