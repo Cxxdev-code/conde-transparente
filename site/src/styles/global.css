@@ -329,6 +329,9 @@ a { color: var(--cor-primaria); font-weight: 700; }
 }
 .praia__texto p { margin: 0; }
 .praia__assinatura { margin-top: var(--espaco-1) !important; font-family: var(--fonte-titulo); font-weight: 700; color: var(--cor-primaria-escura); }
+.praia__criador { margin-top: var(--espaco-2) !important; padding-top: var(--espaco-2); border-top: 1px dashed var(--cor-borda); }
+.praia__criador strong { color: var(--cor-texto); }
+.praia__criador a { color: var(--cor-primaria); }
 
 /* =========================================================================
    Conteúdo das páginas

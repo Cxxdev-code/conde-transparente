@@ -120,6 +120,10 @@ export default function Layout() {
           <div className="praia__texto">
             <p>{FONTE}</p>
             <p className="praia__assinatura">Conde Transparente · as contas públicas de Conde-BA, explicadas</p>
+            <p className="praia__criador">
+              Criado por <strong>Caio Henrique</strong> ·{' '}
+              <a href="mailto:cxxpdev@gmail.com">cxxpdev@gmail.com</a>
+            </p>
           </div>
 
           <div className="praia__cena" aria-hidden="true">
