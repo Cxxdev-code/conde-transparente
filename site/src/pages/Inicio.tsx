@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { buscarReceitas, buscarResumo } from '../api/cliente.ts'
 import type { Resumo } from '../api/tipos.ts'
+import ConhecaConde from '../components/ConhecaConde.tsx'
 import { Carregando, Erro } from '../components/Estado.tsx'
 import { IconeBalanca, IconeEntrada, IconeOnda, IconePessoas, IconeSaida } from '../components/Icones.tsx'
 import ListaOrigens from '../components/ListaOrigens.tsx'
@@ -157,6 +158,8 @@ export default function Inicio() {
       <Revelar className="secao">
         <PreviaDoFluxo />
       </Revelar>
+
+      <ConhecaConde />
     </>
   )
 }

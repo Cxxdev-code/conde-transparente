@@ -1,5 +1,7 @@
 import { NavLink, Outlet, useSearchParams } from 'react-router-dom'
 import { useMovimentoReduzido } from '../hooks/useMovimentoReduzido.ts'
+import { useRolagem } from '../hooks/useRolagem.ts'
+import { CeuDeFundo, PassagensNoCeu, TempoNasLaterais } from './cenario/Atmosfera.tsx'
 import { BemTeVi, GarcaEmPe, GarcaVoando, Tesourao } from './cenario/Aves.tsx'
 import { Canoa, Jangada, Veleiro } from './cenario/Barcos.tsx'
 import Boi from './cenario/Boi.tsx'
@@ -17,6 +19,7 @@ export const FONTE = 'Fonte: Tesouro Nacional — SICONFI (RREO e RGF), dados de
  */
 export default function Layout() {
   const animar = !useMovimentoReduzido()
+  useRolagem()
 
   // Mantém o ano escolhido ao navegar entre páginas.
   const [params] = useSearchParams()
@@ -25,6 +28,7 @@ export default function Layout() {
 
   return (
     <div className="layout">
+      <CeuDeFundo />
       <header className="ceu">
         <div className="ceu__nuvens" aria-hidden="true">
           <Nuvem className="nuvem nuvem--1" />
@@ -52,6 +56,7 @@ export default function Layout() {
         </div>
       </header>
 
+      <TempoNasLaterais />
       <Coqueiro animar={animar} className="coqueiro coqueiro--esquerda" />
       <Coqueiro animar={animar} className="coqueiro coqueiro--direita" />
 
@@ -102,6 +107,8 @@ export default function Layout() {
           </div>
         </div>
       </footer>
+
+      <PassagensNoCeu animar={animar} />
     </div>
   )
 }

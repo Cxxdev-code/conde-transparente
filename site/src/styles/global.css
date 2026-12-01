@@ -3,9 +3,11 @@
    ========================================================================= */
 *, *::before, *::after { box-sizing: border-box; }
 
+html { background: var(--cor-fundo); --rolagem: 0; }
+
 body {
   margin: 0;
-  background: linear-gradient(180deg, var(--cor-ceu-base) 0, var(--cor-fundo) 420px) var(--cor-fundo);
+  background: transparent;
   color: var(--cor-texto);
   font-family: var(--fonte-base);
   font-size: var(--tamanho-base);
@@ -106,6 +108,80 @@ a { color: var(--cor-primaria); font-weight: 700; }
 }
 .menu a:hover { transform: translateY(-3px); background: #fff; box-shadow: 0 6px 14px rgb(8 80 106 / 0.2); }
 .menu a[aria-current='page'] { background: var(--cor-primaria); color: var(--cor-primaria-contraste); }
+
+/* =========================================================================
+   O dia passando com a rolagem (--rolagem vai de 0 no topo a 1 no fim)
+   ========================================================================= */
+.ceu-fundo { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.ceu-fundo > div { position: absolute; inset: 0; }
+.ceu-fundo__dia { background: linear-gradient(180deg, #a9dcf3 0%, #d7f1fb 45%, var(--cor-fundo) 100%); }
+.ceu-fundo__chuva {
+  background: linear-gradient(180deg, #7f8c9b 0%, #bcc6cf 50%, #e6e1d6 100%);
+  opacity: calc(0.9 * min(clamp(0, (var(--rolagem) - 0.4) * 7, 1), clamp(0, (0.76 - var(--rolagem)) * 7, 1)));
+}
+.ceu-fundo__tarde {
+  background: linear-gradient(180deg, #f6b26b 0%, #ffd59a 45%, var(--cor-fundo) 100%);
+  opacity: clamp(0, (var(--rolagem) - 0.78) * 5, 1);
+}
+
+/* Nuvens, chuva e arco-íris nas laterais (atrás do papel e dos coqueiros) */
+.tempo { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+.tempo__lado { position: absolute; top: 0; bottom: 0; width: calc((100vw - var(--largura-max)) / 2); overflow: hidden; }
+.tempo__lado--esquerda { left: 0; }
+.tempo__lado--direita { right: 0; }
+
+.tempo__cumulo {
+  position: absolute; top: 14vh; left: 8%; width: min(170px, 85%);
+  opacity: clamp(0, (0.36 - var(--rolagem)) * 6, 1);
+  animation: balanco-nuvem 14s ease-in-out infinite alternate;
+}
+.tempo__lado--direita .tempo__cumulo { top: 26vh; left: auto; right: 6%; animation-delay: -6s; }
+.tempo__cirro {
+  position: absolute; top: 5vh; left: 4%; width: 92%;
+  opacity: min(clamp(0, (var(--rolagem) - 0.06) * 8, 1), clamp(0, (0.46 - var(--rolagem)) * 8, 1));
+  animation: balanco-nuvem 20s ease-in-out infinite alternate;
+}
+.tempo__lado--direita .tempo__cirro { top: 9vh; }
+@keyframes balanco-nuvem { from { transform: translateX(-14px); } to { transform: translateX(18px); } }
+
+.tempo__temporal {
+  position: absolute; top: 6vh; left: 0; right: 0;
+  opacity: min(clamp(0, (var(--rolagem) - 0.42) * 8, 1), clamp(0, (0.76 - var(--rolagem)) * 8, 1));
+}
+.tempo__nuvem-chuva { display: block; width: 92%; margin: 0 auto; }
+.chuva { position: absolute; top: 60px; left: 10%; right: 10%; height: 80vh; overflow: hidden; }
+.chuva__gota {
+  position: absolute; top: -30px; left: calc(var(--i) * 7%);
+  width: 2px; height: 22px; border-radius: 2px;
+  background: linear-gradient(180deg, transparent, rgb(255 255 255 / 0.9));
+  animation: cair 0.85s linear infinite;
+  animation-delay: calc(var(--i) * -0.13s);
+}
+.chuva__gota:nth-child(odd) { animation-duration: 1.05s; height: 16px; }
+@keyframes cair { from { transform: translate(0, 0); } to { transform: translate(-30px, 80vh); } }
+
+.tempo__arco-iris {
+  position: absolute; top: 12vh; left: 5%; width: 90%;
+  opacity: min(clamp(0, (var(--rolagem) - 0.72) * 8, 1), clamp(0, (0.97 - var(--rolagem)) * 8, 1));
+}
+
+/* O que cruza a tela inteira por cima: avião e bandos de aves */
+.passagens { position: fixed; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; }
+.passagem { position: absolute; left: 0; }
+.passagem svg { display: block; width: 100%; height: auto; }
+
+/* Avião: aparece entre 12% e 40% da rolagem, da esquerda para a direita */
+.passagem--aviao { top: 9vh; width: 280px; transform: translateX(calc((var(--rolagem) - 0.12) / 0.28 * (100vw + 320px) - 320px)); }
+
+/* Andorinhas: entre 40% e 65%, da direita para a esquerda, em formação de "V" */
+.passagem--andorinhas { top: 15vh; width: 220px; height: 90px; transform: translateX(calc(100vw - (var(--rolagem) - 0.4) / 0.25 * (100vw + 260px))); }
+.andorinha { position: absolute; width: 36px; left: calc(var(--i) * 40px); }
+.andorinha:nth-child(1) { top: 40px; } .andorinha:nth-child(2) { top: 20px; } .andorinha:nth-child(3) { top: 0; }
+.andorinha:nth-child(4) { top: 22px; } .andorinha:nth-child(5) { top: 44px; }
+
+/* Papagaios: entre 62% e 87%, da direita para a esquerda */
+.passagem--papagaios { top: 22vh; width: 200px; height: 80px; transform: translateX(calc(100vw - (var(--rolagem) - 0.62) / 0.25 * (100vw + 240px))); }
+.papagaio { position: absolute; width: 74px; left: calc(var(--i) * 90px); top: calc(var(--i) * 24px); animation: planar 2.4s ease-in-out infinite; }
 
 /* =========================================================================
    Coqueiros fixos nas laterais (atrás do papel)
@@ -397,6 +473,76 @@ a { color: var(--cor-primaria); font-weight: 700; }
 .total-destaque { margin: 0 0 var(--espaco-4); font-size: 1.15rem; }
 .total-destaque strong { font-family: var(--fonte-titulo); font-size: 1.5rem; color: var(--cor-primaria-escura); }
 
+/* Conheça Conde: bandeira, população e fotos */
+.ficha {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--espaco-4) var(--espaco-5);
+  padding: var(--espaco-4);
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+  border: 2px solid var(--cor-borda);
+  box-shadow: var(--sombra);
+}
+.bandeira { margin: 0; text-align: center; }
+.bandeira figcaption { margin-top: var(--espaco-2); font-size: var(--tamanho-pequeno); font-weight: 700; color: var(--cor-texto-suave); }
+.bandeira__tecido {
+  position: relative;
+  width: 200px;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: var(--sombra);
+  transform-origin: left center;
+  animation: tremular 3.2s ease-in-out infinite;
+}
+.bandeira__tecido img { display: block; width: 100%; height: auto; }
+/* Brilho que corre pelo tecido, como dobras ao vento */
+.bandeira__tecido::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 0.35) 35%, transparent 50%, rgb(0 0 0 / 0.12) 65%, transparent 80%);
+  background-size: 250% 100%;
+  animation: dobras 3.2s linear infinite;
+}
+@keyframes tremular {
+  0%, 100% { transform: perspective(400px) rotateY(0deg) skewY(0deg); }
+  50% { transform: perspective(400px) rotateY(-10deg) skewY(-1.5deg); }
+}
+@keyframes dobras { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+
+.ficha__dados { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--espaco-3); margin: 0; }
+.ficha__item { padding: var(--espaco-3); border-radius: 14px; background: color-mix(in srgb, var(--cor-ceu-base) 50%, white); }
+.ficha__item dt { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--cor-texto-suave); }
+.ficha__item dd { margin: var(--espaco-1) 0 0; font-weight: 800; }
+.ficha__item--destaque { background: color-mix(in srgb, var(--cor-sol) 30%, white); }
+.ficha__item--destaque dd { font-family: var(--fonte-titulo); font-size: 2rem; color: var(--cor-primaria-escura); line-height: 1.1; }
+.ficha__fonte { grid-column: 1 / -1; margin: 0; font-size: 0.8rem; color: var(--cor-texto-suave); }
+
+.galeria { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--espaco-5) var(--espaco-4); margin: var(--espaco-5) 0 0; padding: var(--espaco-2); list-style: none; }
+.polaroide {
+  margin: 0;
+  padding: 12px 12px 16px;
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 10px 24px rgb(116 73 31 / 0.18);
+  transform: rotate(var(--giro));
+  transition: transform 0.5s var(--mola), box-shadow 0.3s;
+}
+.polaroide:hover { transform: rotate(0deg) translateY(-8px) scale(1.03); box-shadow: var(--sombra-forte); }
+.polaroide__moldura { overflow: hidden; border-radius: 3px; aspect-ratio: 4 / 3; background: var(--cor-borda); }
+.polaroide__moldura img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 1.2s var(--suave); }
+.polaroide:hover .polaroide__moldura img { transform: scale(1.1); }
+.polaroide figcaption { display: grid; gap: 2px; margin-top: var(--espaco-3); }
+.polaroide figcaption strong { font-family: var(--fonte-titulo); font-size: 1.15rem; color: var(--cor-primaria-escura); }
+.polaroide figcaption span { font-size: var(--tamanho-pequeno); color: var(--cor-texto-suave); }
+
+@media (max-width: 700px) {
+  .ficha { grid-template-columns: 1fr; justify-items: center; }
+  .ficha__dados { width: 100%; }
+}
+
 /* Sobre */
 .fontes { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--espaco-4); margin: var(--espaco-4) 0; padding: 0; list-style: none; }
 .fonte-card {
@@ -431,7 +577,7 @@ li.revelar { height: 100%; }
    Telas menores
    ========================================================================= */
 @media (max-width: 1000px) {
-  .coqueiro { display: none; }
+  .coqueiro, .tempo { display: none; }
 }
 
 @media (max-width: 700px) {
@@ -439,6 +585,8 @@ li.revelar { height: 100%; }
   .ceu__sol { width: 170px; height: 170px; top: -60px; right: -40px; }
   .container { padding: 0 var(--espaco-3); }
   .papel { margin-top: -64px; border-radius: 24px; }
+  .passagem--aviao { width: 190px; }
+  .passagem--andorinhas { transform: translateX(calc(100vw - (var(--rolagem) - 0.4) / 0.25 * (100vw + 260px))) scale(0.75); }
   .praia__horizonte { height: 160px; }
   .voo--3, .voo--tesourao, .barco--jangada { display: none; }
   .barco--veleiro { width: 54px; left: 6%; }
