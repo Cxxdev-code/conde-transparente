@@ -258,6 +258,7 @@ Cada rota da Sprint 2 lê uma **view diferente**, e cada view precisa da **sua p
 
 **De onde vêm essas views?**
 - Elas **já existem no banco**. Foram criadas pelo Flyway na migração `V4__usa_integer_nas_colunas.sql`, em `api/src/main/resources/db/migration`.
+- A `receita_por_origem` foi **recriada** na `V5__rotulos_oficiais_receita_por_origem.sql`, com os nomes oficiais do RREO. Para ver a versão atual dela, abra a V5.
 - Abra esse arquivo para ver o SQL de cada uma.
 - Você também pode consultar no pgAdmin, por exemplo: `SELECT * FROM receita_por_origem WHERE ano = 2025;`
 
@@ -278,8 +279,10 @@ Cada rota da Sprint 2 lê uma **view diferente**, e cada view precisa da **sua p
 
 **Contexto:** é o lado esquerdo do Sankey. As origens são sempre 5, na ordem da coluna `ordem`.
 
+> 🟨 **Situação:** a rota está no ar e testada (itens 2 a 5 prontos). **Falta o item 1:** hoje o `ReceitasOrigemService` descobre o ano chamando o `ResumoAnualService`, e não existe `AnoService`. Ao extrair o `AnoService`, o `definirAno` do `ReceitasOrigemService` vira `anoService.resolverAno(ano)` e os testes de "ano nulo" e "ano inexistente" passam para um `AnoServiceTest`.
+
 **O que fazer:**
-1. `AnoService` (veja a dica acima). Depois, refatore o `ResumoAnualService` para usá-lo também.
+1. ⬜ `AnoService` (veja a dica acima). Depois, refatore o `ResumoAnualService` e o `ReceitasOrigemService` para usá-lo também.
 2. **Entidade nova** `ReceitaPorOrigemEntity`, mapeando a view `receita_por_origem`:
 
    | Coluna na view | Tipo no banco | Campo na entidade |
@@ -337,11 +340,11 @@ view (5 linhas) → repository (List com 5 entidades) → service (converte e so
 - **RN5** O `total` é a soma das origens, calculada no service com `BigDecimal`. Ele deve bater com a `receita` do `/api/resumo` do mesmo ano.
 
 **Critérios de aceite:**
-- [ ] `GET /api/receitas?ano=2025` → `200` com o JSON acima
-- [ ] `GET /api/receitas` → `200` com o ano 2026
-- [ ] `GET /api/receitas?ano=1990` → `404` · `?ano=abc` → `400`
-- [ ] As origens vêm na ordem 1 a 5 (dica: `findByAnoOrderByOrdem(Integer ano)`)
-- [ ] O `/api/resumo` continua funcionando depois da refatoração (os testes da CT-09 continuam verdes)
+- [x] `GET /api/receitas?ano=2025` → `200` com o JSON acima
+- [x] `GET /api/receitas` → `200` com o ano 2026
+- [x] `GET /api/receitas?ano=1990` → `404` · `?ano=abc` → `400`
+- [x] As origens vêm na ordem 1 a 5 (dica: `findByAnoOrderByOrdem(Integer ano)`)
+- [ ] O `/api/resumo` continua funcionando depois da refatoração para o `AnoService` (os testes da CT-09 continuam verdes)
 
 > 💡 **Somar `BigDecimal` com stream:** `lista.stream().map(Entidade::getValor).reduce(BigDecimal.ZERO, BigDecimal::add)`
 
@@ -539,6 +542,8 @@ view (5 linhas) → repository (List com 5 entidades) → service (converte e so
 ### CT-15 · Configurar CORS para o front-end
 **Tipo:** chore · **Tamanho:** P · **Pacote:** `config`
 
+> 🚫 **Cancelada: não é mais necessária.** O site chama a API pelo **mesmo endereço** dele (`/api/...`): na Netlify, o `_redirects` repassa para a VPS; na VPS, o Caddy repassa para a API; e no `npm run dev`, o proxy do Vite faz o mesmo. Como o navegador nunca chama outra origem, o CORS não entra em jogo. A descrição abaixo fica só como estudo.
+
 **Contexto:** o front-end vai rodar em outro endereço (por exemplo `http://localhost:5173`, no Vite). Por segurança, o navegador bloqueia chamadas para outra origem, a não ser que a API autorize. Essa autorização é o **CORS**.
 
 **O que fazer:**
@@ -566,11 +571,11 @@ view (5 linhas) → repository (List com 5 entidades) → service (converte e so
 | CT-07 | `GET /api/anos` | ✅ Pronto |
 | CT-08 | Tratamento global de erros | ✅ Pronto |
 | CT-09 | Testes | ✅ Pronto |
-| CT-10 | `GET /api/receitas` | ✅ Pronto |
+| CT-10 | `GET /api/receitas` | 🟨 Em andamento (falta o `AnoService`) |
 | CT-11 | `GET /api/despesas-por-area` | ⬜ A fazer |
 | CT-12 | `GET /api/despesas-por-area/{codFuncao}/subareas` | ⬜ A fazer |
 | CT-13 | `GET /api/fluxo` (Sankey) | ⬜ A fazer |
 | CT-14 | `GET /api/pessoal` | ⬜ A fazer |
-| CT-15 | CORS | ⬜ A fazer |
+| CT-15 | CORS | 🚫 Cancelada (proxy no mesmo endereço) |
 
-Legenda: ⬜ A fazer · 🟨 Em andamento · 🟦 Em revisão · ✅ Pronto
+Legenda: ⬜ A fazer · 🟨 Em andamento · 🟦 Em revisão · ✅ Pronto · 🚫 Cancelada
