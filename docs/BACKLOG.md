@@ -272,6 +272,35 @@ Cada rota da Sprint 2 lê uma **view diferente**, e cada view precisa da **sua p
 
 > 💡 **Dica de arquitetura (CT-10):** a regra "ano nulo → mais recente; ano inexistente → 404" vai ser usada em 5 rotas. Em vez de copiar, extraia um `AnoService` com `Integer resolverAno(Integer ano)`. Ele usa o `ResumoAnualRepository` (`findFirstByOrderByAnoDesc` e `existsById`). Os outros services recebem o `AnoService` pelo construtor.
 
+### 🧭 Receita de toda rota (vale para CT-11, CT-12 e CT-14)
+
+Toda rota desta sprint é feita **com os mesmos 6 passos**, na mesma ordem do CT-10. Use o CT-10 como modelo: abra os arquivos dele lado a lado.
+
+| # | Camada | Pacote | O que é | Modelo no CT-10 |
+|---|---|---|---|---|
+| 1 | Entidade | `model` | Espelho da view: uma linha da view = um objeto | `ReceitaPorOrigemEntity` |
+| 2 | Repository | `repository` | Interface que busca as linhas no banco. Você só **declara** o método; o Spring escreve o SQL pelo nome | `ReceitaPorOrigemRepository` |
+| 3 | DTOs | `dto` | `record`s com o formato exato do JSON de resposta | `OrigemReceitaResponse`, `ReceitasResponse` |
+| 4 | Service | `service` | A regra: resolve o ano, busca, trata "vazio", converte entidade → DTO e soma | `ReceitasOrigemService` |
+| 5 | Controller | `controller` | Só recebe a requisição, chama o service e devolve `200` | `ReceitasOrigemController` |
+| 6 | Testes | `fixture`, `service`, `controller` (em `src/test`) | Fixture que cria entidades + teste do service (Mockito) + teste do controller (`@WebMvcTest`) | `ReceitaPorOrigemFixture`, `ReceitasOrigemServiceTest`, `ReceitasOrigemControllerTest` |
+
+**Caminho dos dados (igual em todas):**
+```
+GET /api/... → Controller → Service → AnoService.resolverAno(ano)
+                                    → Repository.findBy...(ano) → List<Entidade>
+                                    → converte cada entidade em DTO, soma o total
+                         ← DTO de resposta ← JSON
+```
+
+**Quem conhece quem:**
+- Controller conhece **só** o seu service.
+- Service conhece o seu repository e o `AnoService`. Nunca o controller.
+- Repository não conhece ninguém.
+- O `ano` sempre passa pelo `AnoService` (é ele que dá 404 para ano inexistente). Não copie essa regra.
+
+Ao terminar cada CT: `mvn test` verde, e teste no navegador ou no Swagger com o ano 2025, sem ano, com 1990 e com `abc`.
+
 ---
 
 ### CT-10 · Rota `GET /api/receitas?ano=` (de onde vem o dinheiro)
@@ -353,6 +382,42 @@ view (5 linhas) → repository (List com 5 entidades) → service (converte e so
 
 **Contexto:** é o lado direito do Sankey. São 14 áreas (funções de governo), da maior para a menor.
 
+**📁 Arquivos desta tarefa (nesta ordem):**
+
+| # | Arquivo | O que vai dentro |
+|---|---|---|
+| 1 | `model/DespesaPorAreaEntity.java` | ✅ Já feito. Campos da tabela abaixo, com `@Entity`, `@Table(name = "despesa_por_area")`, `@Immutable` (do Hibernate), `@Getter` e `@NoArgsConstructor(access = PROTECTED)` |
+| 2 | `repository/DespesaPorAreaRepository.java` | `interface ... extends JpaRepository<DespesaPorAreaEntity, String>` com **um** método: `List<DespesaPorAreaEntity> findByAnoOrderByValorDesc(Integer ano)` |
+| 3 | `dto/AreaDespesaResponse.java` | `record AreaDespesaResponse(Integer codFuncao, String area, BigDecimal valor, BigDecimal percentual)`: **um item** da lista |
+| 4 | `dto/DespesasPorAreaResponse.java` | `record DespesasPorAreaResponse(Integer ano, BigDecimal total, List<AreaDespesaResponse> areas)`: **a resposta inteira** |
+| 5 | `service/DespesaPorAreaService.java` | Recebe pelo construtor o `DespesaPorAreaRepository` e o `AnoService`. Método público `DespesasPorAreaResponse buscarDespesasPorArea(Integer ano)` (passo a passo abaixo) |
+| 6 | `controller/DespesaPorAreaController.java` | `@RestController` + `@RequestMapping("/api")`. Método com `@GetMapping("/despesas-por-area")` e `@RequestParam(required = false) Integer ano`, que devolve `ResponseEntity.ok(service.buscarDespesasPorArea(ano))` |
+| 7 | `src/test/.../fixture/DespesaPorAreaFixture.java` | `umaArea(ano, codFuncao, area, valor, percentual)` e `areasDoAno(ano)` (pode ser com 3 áreas: Educação, Saúde, Administração) |
+| 8 | `src/test/.../service/DespesaPorAreaServiceTest.java` | Mocka o repository e o `AnoService` |
+| 9 | `src/test/.../controller/DespesaPorAreaControllerTest.java` | `@WebMvcTest(DespesaPorAreaController.class)` + `@MockitoBean DespesaPorAreaService` |
+
+**Passo a passo do service (`buscarDespesasPorArea`):**
+1. `Integer anoConsultado = anoService.resolverAno(ano);`
+2. `List<DespesaPorAreaEntity> areas = repository.findByAnoOrderByValorDesc(anoConsultado);`
+3. Se a lista vier vazia → `throw new RecursoNaoEncontradoException("Não há dados de despesas por área para o ano " + anoConsultado)`.
+4. Converta cada entidade num `AreaDespesaResponse` (método privado `converterParaAreas`, igual ao `converterParaOrigens`).
+5. Some os valores com `BigDecimal` (método privado `somarValores`).
+6. `return new DespesasPorAreaResponse(anoConsultado, total, listaConvertida);`
+
+**Testes mínimos:**
+
+| Classe | Cenário | Espera |
+|---|---|---|
+| Service | ano 2025 com 3 áreas | ano 2025, 3 itens na ordem que o repository entregou |
+| Service | total | soma dos valores (RN7) |
+| Service | conversão | `codFuncao`, `area`, `valor` e `percentual` copiados certinho |
+| Service | `AnoService` lança 404 | repassa a exceção e **não** chama o repository |
+| Service | lista vazia | `RecursoNaoEncontradoException` com a mensagem do passo 3 |
+| Controller | `?ano=2025` | `200` com `$.ano`, `$.total`, `$.areas[0].area` |
+| Controller | sem ano | `200` e o service recebe `null` |
+| Controller | service lança 404 | `404` no formato padrão |
+| Controller | `?ano=abc` | `400` |
+
 **Entidade nova** `DespesaPorAreaEntity` (view `despesa_por_area`, **uma linha por área**, 14 por ano):
 
 | Coluna na view | Tipo | Campo na entidade |
@@ -396,6 +461,31 @@ view (5 linhas) → repository (List com 5 entidades) → service (converte e so
 **Tipo:** feat · **Tamanho:** M · **View:** `despesa_por_subarea`
 
 **Contexto:** quando o usuário clica em "Saúde" no gráfico, o site mostra no que a saúde gastou.
+
+**📁 Arquivos desta tarefa (nesta ordem):**
+
+| # | Arquivo | O que vai dentro |
+|---|---|---|
+| 1 | `model/DespesaPorSubareaEntity.java` | Campos da tabela abaixo, `@Table(name = "despesa_por_subarea")`, mesmas anotações do CT-11 |
+| 2 | `repository/DespesaPorSubareaRepository.java` | `extends JpaRepository<DespesaPorSubareaEntity, String>` com `List<DespesaPorSubareaEntity> findByAnoAndCodFuncaoOrderByValorDesc(Integer ano, Integer codFuncao)` |
+| 3 | `dto/SubareaDespesaResponse.java` | `record SubareaDespesaResponse(String subarea, BigDecimal valor, BigDecimal percentual)` |
+| 4 | `dto/SubareasResponse.java` | `record SubareasResponse(Integer ano, Integer codFuncao, String area, BigDecimal total, List<SubareaDespesaResponse> subareas)` |
+| 5 | `service/DespesaPorSubareaService.java` | Recebe o `DespesaPorSubareaRepository` e o `AnoService`. Método `SubareasResponse buscarSubareas(Integer codFuncao, Integer ano)` |
+| 6 | **Não crie controller novo.** Acrescente um 2º método no `DespesaPorAreaController` (a URL começa com `/despesas-por-area`, então é o mesmo recurso) | `@GetMapping("/despesas-por-area/{codFuncao}/subareas")` com `@PathVariable Integer codFuncao` e `@RequestParam(required = false) Integer ano`. O controller passa a receber os **dois** services |
+| 7 | `fixture/DespesaPorSubareaFixture.java` | `umaSubarea(...)` e `subareasDaSaude(ano)` |
+| 8 | `service/DespesaPorSubareaServiceTest.java` | Mocka o repository e o `AnoService` |
+| 9 | `controller/DespesaPorAreaControllerTest.java` | Acrescente um `@Nested` novo para a rota de subáreas e um `@MockitoBean` para o novo service |
+
+**Passo a passo do service (`buscarSubareas`):**
+1. `anoService.resolverAno(ano)`.
+2. `repository.findByAnoAndCodFuncaoOrderByValorDesc(anoConsultado, codFuncao)`.
+3. Lista vazia → `RecursoNaoEncontradoException("Não há despesas da área " + codFuncao + " em " + anoConsultado)` (RN10).
+4. Some os valores → `total` da área.
+5. Converta cada entidade, **calculando** o percentual: `valor × 100 ÷ total` com 2 casas (RN8; veja a dica no fim).
+6. O nome da área (`"Saúde"`) é igual em todas as linhas: pegue da primeira (`subareas.get(0).getArea()`).
+7. `return new SubareasResponse(anoConsultado, codFuncao, area, total, lista);`
+
+**Testes mínimos:** os mesmos do CT-11, mais: percentual calculado (ex.: 25 de 100 → `25.00`), área inexistente → 404 com a mensagem da RN10, e `/despesas-por-area/abc/subareas` → `400`.
 
 **Entidade nova** `DespesaPorSubareaEntity` (view `despesa_por_subarea`, **uma linha por subárea**):
 
@@ -453,6 +543,31 @@ view (5 linhas) → repository (List com 5 entidades) → service (converte e so
 
 **Contexto:** bibliotecas de gráfico Sankey (D3, ECharts, Google Charts) esperam **nós** e **ligações**. Esta rota entrega os dados nesse formato, para o front-end só desenhar.
 
+**📁 Arquivos desta tarefa (nesta ordem):**
+
+Esta é diferente: **não tem entidade nem repository**. Ela monta a resposta usando o que o CT-10 e o CT-11 já entregam.
+
+| # | Arquivo | O que vai dentro |
+|---|---|---|
+| 1 | `dto/NoResponse.java` | `record NoResponse(String id, String nome)` |
+| 2 | `dto/LigacaoResponse.java` | `record LigacaoResponse(String origem, String destino, BigDecimal valor)` |
+| 3 | `dto/FluxoResponse.java` | `record FluxoResponse(Integer ano, BigDecimal receita, BigDecimal despesa, BigDecimal saldo, List<NoResponse> nos, List<LigacaoResponse> ligacoes)` |
+| 4 | `service/FluxoService.java` | Recebe o `ReceitasOrigemService` e o `DespesaPorAreaService` (os services, **não** os repositories). Método `FluxoResponse montarFluxo(Integer ano)` |
+| 5 | `controller/FluxoController.java` | `@GetMapping("/fluxo")` com `@RequestParam(required = false) Integer ano` |
+| 6 | `service/FluxoServiceTest.java` | Mocka os dois services e devolve DTOs prontos (`new ReceitasResponse(...)`, `new DespesasPorAreaResponse(...)`). Não precisa de fixture de entidade |
+| 7 | `controller/FluxoControllerTest.java` | `@WebMvcTest(FluxoController.class)` |
+
+**Passo a passo do service (`montarFluxo`):**
+1. `ReceitasResponse receitas = receitasOrigemService.buscarReceitasPorOrigem(ano);`
+2. `DespesasPorAreaResponse despesas = despesaPorAreaService.buscarDespesasPorArea(receitas.ano());` (use o ano que já foi resolvido).
+3. `saldo = receitas.total() - despesas.total()`.
+4. Nós: um `origem-N` para cada origem (N = posição 1 a 5), o nó `prefeitura` e um `area-COD` para cada área.
+5. Ligações: cada origem → `prefeitura`; `prefeitura` → cada área.
+6. Balanço (RN12): saldo negativo → nó e ligação `deficit` → `prefeitura`; saldo positivo → nó e ligação `prefeitura` → `superavit`; zero → nada.
+7. Pule ligações com valor zero (RN13).
+
+Dica: quebre em métodos privados (`montarNos`, `montarLigacoes`, `adicionarBalanco`). Fica mais fácil de ler e de testar.
+
 **Resposta esperada** (`GET /api/fluxo?ano=2025`, resumida):
 ```json
 {
@@ -494,6 +609,22 @@ view (5 linhas) → repository (List com 5 entidades) → service (converte e so
 **Tipo:** feat · **Tamanho:** M · **View:** `pessoal_lrf`
 
 **Contexto:** a Lei de Responsabilidade Fiscal limita o gasto com pessoal do Executivo municipal a **54%** da Receita Corrente Líquida. Também existem os limites de alerta (48,6%) e prudencial (51,3%). O site mostra um gráfico de linha com o histórico por quadrimestre.
+
+**📁 Arquivos desta tarefa (nesta ordem):**
+
+| # | Arquivo | O que vai dentro |
+|---|---|---|
+| 1 | `model/PessoalLrfEntity.java` | Campos da tabela abaixo, `@Table(name = "pessoal_lrf")`, mesmas anotações do CT-11 |
+| 2 | `repository/PessoalLrfRepository.java` | `extends JpaRepository<PessoalLrfEntity, String>` com **dois** métodos: `findAllByOrderByAnoAscQuadrimestreAsc()` e `findByAnoOrderByQuadrimestre(Integer ano)` |
+| 3 | `dto/PessoalResponse.java` | `record` com os campos da entidade, **menos o `id`** |
+| 4 | `service/PessoalService.java` | Recebe o `PessoalLrfRepository` e o `AnoService`. Método `List<PessoalResponse> buscarPessoal(Integer ano)` |
+| 5 | `controller/PessoalController.java` | `@GetMapping("/pessoal")`, devolve `ResponseEntity<List<PessoalResponse>>` |
+| 6 | `fixture/PessoalLrfFixture.java` + `service/PessoalServiceTest.java` + `controller/PessoalControllerTest.java` | Mesmo padrão dos anteriores |
+
+**Passo a passo do service (`buscarPessoal`):** atenção, aqui a regra do ano é **diferente** (RN14).
+1. Se `ano == null` → `findAllByOrderByAnoAscQuadrimestreAsc()` (série inteira). **Não** chame o `AnoService` nesse caso.
+2. Se `ano != null` → `anoService.resolverAno(ano)` (para dar 404 em ano inexistente) e depois `findByAnoOrderByQuadrimestre(ano)`.
+3. Converta cada entidade em `PessoalResponse` e devolva a lista.
 
 **Entidade nova** `PessoalLrfEntity` (view `pessoal_lrf`, **uma linha por quadrimestre**: 3 por ano fechado):
 
