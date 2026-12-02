@@ -34,6 +34,7 @@ function opcaoBarras(dados: DadosReceitas, tema: Tema, estreito: boolean): EChar
       ? { left: 4, right: 62, top: 26, bottom: 6, containLabel: true }
       : { left: 8, right: 90, top: 10, bottom: 10, containLabel: true },
     tooltip: {
+      confine: true,
       trigger: 'item',
       backgroundColor: lerCor('--cor-papel'),
       borderColor: lerCor('--cor-moldura'),

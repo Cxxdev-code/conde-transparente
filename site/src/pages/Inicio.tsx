@@ -146,7 +146,7 @@ export default function Inicio() {
         </Revelar>
         <p className="texto-apoio">
           Cada faixa é dinheiro: à esquerda, de onde ele veio; no meio, a prefeitura; à direita, a área onde foi gasto.
-          Passe o dedo ou o mouse numa faixa para ver o valor.
+          Quanto mais grossa a faixa, mais dinheiro.
         </p>
         {fluxo.erro && <Erro erro={fluxo.erro} />}
         {fluxo.carregando && !fluxo.dados && <Carregando />}
