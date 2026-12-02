@@ -110,6 +110,9 @@ a { color: var(--cor-primaria); font-weight: 700; }
 .menu a:hover { transform: translateY(-3px); background: #fff; box-shadow: 0 6px 14px rgb(8 80 106 / 0.2); }
 .menu a[aria-current='page'] { background: var(--cor-primaria); color: var(--cor-primaria-contraste); }
 
+/* Menu fixo do celular */
+.menu-celular { display: none; }
+
 .ceu-fundo { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
 .ceu-fundo > div { position: absolute; inset: 0; }
 .ceu-fundo__dia { background: linear-gradient(180deg, #a9dcf3 0%, #d7f1fb 45%, var(--cor-fundo) 100%); }
@@ -714,4 +717,38 @@ li.revelar { height: 100%; }
   .voo--ceu-1 { left: 36%; } .voo--ceu-2 { left: 41%; }
   .medidor__barra { width: var(--preenchido); }
   .barras__preenchido { width: var(--largura); }
+}
+
+/* Celular: menu e ano sempre à mão, mais largura e toques de pelo menos 44px */
+@media (max-width: 700px) {
+  .ceu .menu { display: none; }
+  .papel { width: calc(100% - 2 * var(--espaco-2)); padding: var(--espaco-3) 0.875rem var(--espaco-4); }
+  .painel { padding: 0.875rem; }
+
+  .menu-celular {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; gap: var(--espaco-2); overflow-x: auto; scrollbar-width: none;
+    margin: calc(-1 * var(--espaco-3)) -0.875rem var(--espaco-3);
+    padding: var(--espaco-2) 0.875rem;
+    background: var(--cor-papel);
+    border-radius: 24px 24px 0 0;
+    border-bottom: 2px solid var(--cor-borda);
+  }
+  .menu-celular::-webkit-scrollbar { display: none; }
+  .menu-celular a {
+    flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 1em;
+    border-radius: 999px; border: 2px solid var(--cor-borda); background: var(--cor-superficie);
+    color: var(--cor-primaria-escura); font-weight: 800; text-decoration: none; white-space: nowrap;
+  }
+  .menu-celular a[aria-current='page'] { background: var(--cor-primaria); border-color: var(--cor-primaria); color: var(--cor-primaria-contraste); }
+
+  .anos {
+    position: sticky; top: 62px; z-index: 20;
+    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+    margin: 0 -0.875rem var(--espaco-4); padding: var(--espaco-2) 0.875rem;
+    background: var(--cor-papel);
+  }
+  .ano { flex: none; min-height: 44px; }
+
+  .cabeca-pagina__lead { font-size: 1.05rem; }
 }
