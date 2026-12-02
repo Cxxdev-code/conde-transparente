@@ -598,10 +598,10 @@ Dica: quebre em métodos privados (`montarNos`, `montarLigacoes`, `adicionarBala
 - **RN13** Ligações com valor zero não entram.
 
 **Critérios de aceite:**
-- [ ] O `FluxoService` **reaproveita** os services do CT-10 e do CT-11, sem acessar repository direto. Um service chamando outro é permitido; o controller chamando repository, não (R1.2).
-- [ ] Em 2025 (déficit), aparece a origem `deficit` com 5.037.643,60
-- [ ] Teste de unidade cobrindo os 3 casos da RN12: déficit, superávit e empate
-- [ ] Soma das ligações que **entram** em `prefeitura` = soma das que **saem**
+- [x] O `FluxoService` **reaproveita** os services do CT-10 e do CT-11, sem acessar repository direto. Um service chamando outro é permitido; o controller chamando repository, não (R1.2).
+- [x] Em 2025 (déficit), aparece a origem `deficit` com 5.037.643,60
+- [x] Teste de unidade cobrindo os 3 casos da RN12: déficit, superávit e empate
+- [x] Soma das ligações que **entram** em `prefeitura` = soma das que **saem**
 
 ---
 
@@ -703,7 +703,7 @@ Dica: quebre em métodos privados (`montarNos`, `montarLigacoes`, `adicionarBala
 | CT-10 | `GET /api/receitas` | ✅ Pronto |
 | CT-11 | `GET /api/despesas-por-area` | ✅ Pronto |
 | CT-12 | `GET /api/despesas-por-area/{codFuncao}/subareas` | ✅ Pronto |
-| CT-13 | `GET /api/fluxo` (Sankey) | ⬜ A fazer |
+| CT-13 | `GET /api/fluxo` (Sankey) | ✅ Pronto |
 | CT-14 | `GET /api/pessoal` | ⬜ A fazer |
 | CT-15 | CORS | 🚫 Cancelada (proxy no mesmo endereço) |
 
