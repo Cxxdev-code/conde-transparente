@@ -468,7 +468,21 @@ a { color: var(--cor-primaria); font-weight: 700; }
 /* Gráficos */
 .grafico { width: 100%; height: 420px; }
 .grafico--fluxo { height: 700px; }
-.fluxo-rolagem__dica { position: sticky; left: 0; margin: 0 0 var(--espaco-1); font-size: 0.85rem; font-weight: 700; color: var(--cor-texto-suave); }
+
+/* Legenda dos limites da LRF (só no celular) */
+.legenda-limites { display: flex; flex-wrap: wrap; gap: var(--espaco-1) var(--espaco-3); margin: var(--espaco-2) 0 0; padding: 0; list-style: none; font-size: 0.85rem; font-weight: 700; color: var(--cor-limite); }
+.legenda-limites li { color: var(--cor-limite); }
+.legenda-limites li::before { content: ''; display: inline-block; width: 1.4em; margin-right: 0.4em; vertical-align: middle; border-top: 2px dashed var(--cor-limite); }
+
+/* Legenda do Sankey (só no celular): nomes e valores com a cor de cada faixa */
+.legenda-fluxo { display: grid; gap: var(--espaco-3); margin-top: var(--espaco-3); font-size: 0.85rem; line-height: 1.3; }
+.legenda-fluxo h3 { margin: 0 0 var(--espaco-1); font-size: 0.95rem; color: var(--cor-texto-suave); }
+.legenda-fluxo ul { margin: 0; padding: 0; list-style: none; }
+.legenda-fluxo li { display: grid; grid-template-columns: auto 1fr auto; gap: 0.5em; align-items: baseline; padding: 0.3em 0; border-bottom: 1px dashed var(--cor-borda); }
+.legenda-fluxo__cor { width: 0.8em; height: 0.8em; border-radius: 3px; transform: translateY(0.1em); }
+.legenda-fluxo__nome { font-weight: 700; }
+.legenda-fluxo__nome small { display: block; font-weight: 400; color: var(--cor-texto-suave); }
+.legenda-fluxo__valor { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .grafico--pessoal { height: 400px; }
 
 /* Textos de apoio dos gráficos */
@@ -721,8 +735,7 @@ li.revelar { height: 100%; }
   .praia__guarda-sol--1 { left: auto; right: 4%; width: 150px; }
   .praia__caranguejo { left: 40%; width: 80px; bottom: 6px; }
   .grafico { height: 360px; }
-  .fluxo-rolagem { overflow-x: auto; overscroll-behavior-x: contain; margin: 0 calc(-1 * var(--espaco-2)); padding-bottom: var(--espaco-2); }
-  .fluxo-rolagem .grafico--fluxo { min-width: 660px; height: 680px; }
+  .grafico--fluxo { height: 420px; }
   /* Detalhe por origem: no celular, nome em cima e valor embaixo (não se sobrepõem) */
   .barras__item { grid-template-columns: 1fr; padding: var(--espaco-3) var(--espaco-2); }
   .barras__valor { text-align: left; }

@@ -61,7 +61,8 @@ public/
 - **Cores e medidas:** todas estão em **`src/styles/tokens.css`**. O modo noite troca esses mesmos tokens em `noite.css` (`html[data-tema="noite"]`).
 - **Cenário:** todo em SVG feito no código, sem imagens prontas. As animações dos desenhos usam SMIL (`<animate>`, `<animateTransform>`), que gira em torno de pontos exatos.
 - **Rolagem:** `useRolagem` publica `--rolagem` (de 0 a 1). O CSS usa esse número para trocar a cor do céu e passar o avião, as aves, a chuva e o arco-íris.
-- **Sankey:** no gráfico, as áreas com menos de 2% da despesa (3% no celular) são somadas em "Outras N áreas"; o tooltip lista quais são, e a página Despesas mostra todas. No celular o gráfico mantém a largura mínima e desliza para o lado.
+- **Sankey:** no gráfico, as áreas com menos de 2% da despesa (4% no celular) são somadas em "Outras N áreas"; o tooltip lista quais são, e a página Despesas mostra todas. No celular o gráfico cabe na tela, não tem toque e os nomes e valores ficam numa legenda embaixo.
+- **Celular:** os gráficos de fluxo e de pessoal não abrem balão ao tocar (a informação está nas listas e cartões logo abaixo). No computador, os balões ficam presos dentro do gráfico (`confine`).
 - **Dados animados:**
   - `NumeroAnimado` conta até o valor exato, e o leitor de tela recebe só o valor final;
   - `Revelar` faz as seções surgirem ao rolar;

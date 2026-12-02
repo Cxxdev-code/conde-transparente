@@ -40,13 +40,17 @@ function opcaoLinha(serie: DadosPessoal[], estreito: boolean): EChartsOption {
   const linhaLimite = (valor: number, nome: string, cor: string) => ({
     yAxis: valor,
     lineStyle: { color: cor, type: 'dashed' as const, width: 2 },
-    label: { formatter: `${nome} ${formatarPercentual(valor)}`, color: cor, fontWeight: 700 as const, position: (estreito ? 'insideStartTop' : 'insideEndTop') as 'insideStartTop' | 'insideEndTop', textBorderWidth: 0 },
+    // No celular os nomes dos limites ficam na legenda embaixo do gráfico (em cima da linha, atrapalhavam).
+    label: { show: !estreito, formatter: `${nome} ${formatarPercentual(valor)}`, color: cor, fontWeight: 700 as const, position: 'insideEndTop' as const, textBorderWidth: 0 },
   })
 
   return {
     textStyle: { fontFamily: fonte, color: texto },
     grid: { left: 8, right: estreito ? 12 : 24, top: 24, bottom: 8, containLabel: true },
+    // Celular: sem balão ao tocar (os valores estão nos cartões abaixo). Computador: balão preso dentro do gráfico.
     tooltip: {
+      show: !estreito,
+      confine: true,
       trigger: 'axis',
       backgroundColor: lerCor('--cor-papel'),
       borderColor: lerCor('--cor-moldura'),
@@ -75,6 +79,7 @@ function opcaoLinha(serie: DadosPessoal[], estreito: boolean): EChartsOption {
         type: 'line',
         data: serie.map((p) => ({ value: p.percentual, itemStyle: { color: lerCor(variavelDaSituacao(p)) } })),
         symbolSize: estreito ? 9 : 12,
+        silent: estreito,
         lineStyle: { width: 4, color: lerCor('--cor-primaria') },
         label: { show: !estreito, position: 'top', fontWeight: 800, color: texto, textBorderWidth: 0, formatter: (p) => formatarPercentual(Number(p.value)) },
         markLine: {
@@ -126,6 +131,13 @@ export default function Pessoal() {
           <Revelar className="painel">
             <Grafico option={option} className="grafico--pessoal"
               descricao={`Gráfico de linha do gasto com pessoal por quadrimestre, de ${rotulo(serie[0], false)} a ${rotulo(serie[serie.length - 1], false)}, comparado aos limites da LRF`} />
+            {estreito && (
+              <ul className="legenda-limites" aria-label="Limites da LRF no gráfico">
+                <li style={{ '--cor-limite': 'var(--cor-negativo)' } as React.CSSProperties}>Máximo {formatarPercentual(serie[serie.length - 1].limiteMaximo)}</li>
+                <li style={{ '--cor-limite': 'var(--cor-sol-laranja)' } as React.CSSProperties}>Prudencial {formatarPercentual(serie[serie.length - 1].limitePrudencial)}</li>
+                <li style={{ '--cor-limite': 'var(--cor-flor-amarela)' } as React.CSSProperties}>Alerta {formatarPercentual(serie[serie.length - 1].limiteAlerta)}</li>
+              </ul>
+            )}
           </Revelar>
 
           <section className="secao" aria-labelledby="titulo-quadrimestres">
