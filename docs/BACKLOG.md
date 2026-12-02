@@ -386,7 +386,7 @@ view (5 linhas) → repository (List com 5 entidades) → service (converte e so
 
 | # | Arquivo | O que vai dentro |
 |---|---|---|
-| 1 | `model/DespesaPorAreaEntity.java` | ✅ Já feito. Campos da tabela abaixo, com `@Entity`, `@Table(name = "despesa_por_area")`, `@Immutable` (do Hibernate), `@Getter` e `@NoArgsConstructor(access = PROTECTED)` |
+| 1 | `model/DespesaPorAreaEntity.java` | Campos da tabela abaixo, com `@Entity`, `@Table(name = "despesa_por_area")`, `@Immutable` (do Hibernate), `@Getter` e `@NoArgsConstructor(access = PROTECTED)` |
 | 2 | `repository/DespesaPorAreaRepository.java` | `interface ... extends JpaRepository<DespesaPorAreaEntity, String>` com **um** método: `List<DespesaPorAreaEntity> findByAnoOrderByValorDesc(Integer ano)` |
 | 3 | `dto/AreaDespesaResponse.java` | `record AreaDespesaResponse(Integer codFuncao, String area, BigDecimal valor, BigDecimal percentual)`: **um item** da lista |
 | 4 | `dto/DespesasPorAreaResponse.java` | `record DespesasPorAreaResponse(Integer ano, BigDecimal total, List<AreaDespesaResponse> areas)`: **a resposta inteira** |
@@ -450,10 +450,10 @@ view (5 linhas) → repository (List com 5 entidades) → service (converte e so
 - **RN7** O `total` deve bater com a `despesaLiquidada` do `/api/resumo` do mesmo ano.
 
 **Critérios de aceite:**
-- [ ] `GET /api/despesas-por-area?ano=2025` → `200`, com 14 áreas e Educação primeiro
-- [ ] Ordenado por `valor` decrescente (dica: `findByAnoOrderByValorDesc`)
-- [ ] Sem ano → 2026 · `?ano=1990` → `404` · `?ano=abc` → `400`
-- [ ] Os percentuais somam 100,00
+- [x] `GET /api/despesas-por-area?ano=2025` → `200`, com 14 áreas e Educação primeiro
+- [x] Ordenado por `valor` decrescente (dica: `findByAnoOrderByValorDesc`)
+- [x] Sem ano → 2026 · `?ano=1990` → `404` · `?ano=abc` → `400`
+- [x] Os percentuais somam 100,00
 
 ---
 
@@ -701,7 +701,7 @@ Dica: quebre em métodos privados (`montarNos`, `montarLigacoes`, `adicionarBala
 | CT-08 | Tratamento global de erros | ✅ Pronto |
 | CT-09 | Testes | ✅ Pronto |
 | CT-10 | `GET /api/receitas` | ✅ Pronto |
-| CT-11 | `GET /api/despesas-por-area` | ⬜ A fazer |
+| CT-11 | `GET /api/despesas-por-area` | ✅ Pronto |
 | CT-12 | `GET /api/despesas-por-area/{codFuncao}/subareas` | ⬜ A fazer |
 | CT-13 | `GET /api/fluxo` (Sankey) | ⬜ A fazer |
 | CT-14 | `GET /api/pessoal` | ⬜ A fazer |
