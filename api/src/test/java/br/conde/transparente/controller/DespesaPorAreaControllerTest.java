@@ -28,10 +28,6 @@ import br.conde.transparente.exception.RecursoNaoEncontradoException;
 import br.conde.transparente.service.DespesaPorAreaService;
 import br.conde.transparente.service.DespesaPorSubareaService;
 
-/**
- * Teste da CAMADA WEB do DespesaPorAreaController (mesmo padrão do ReceitasOrigemControllerTest).
- * O service é um @MockitoBean: devolve um DTO pronto, montado no próprio teste.
- */
 @WebMvcTest(DespesaPorAreaController.class)
 class DespesaPorAreaControllerTest {
 
@@ -41,11 +37,9 @@ class DespesaPorAreaControllerTest {
     @MockitoBean
     private DespesaPorAreaService despesaPorAreaService;
 
-    // O controller também atende a rota de subáreas (CT-12), então precisa deste mock.
     @MockitoBean
     private DespesaPorSubareaService despesaPorSubareaService;
 
-    // Resposta de exemplo: o controller não calcula nada, só repassa o que o service devolve.
     private DespesasPorAreaResponse umaResposta(Integer ano) {
         return new DespesasPorAreaResponse(ano, new BigDecimal("86231698.70"), List.of(
                 new AreaDespesaResponse(12, "Educação", new BigDecimal("62063803.92"), new BigDecimal("71.97")),
@@ -133,7 +127,7 @@ class DespesaPorAreaControllerTest {
             // given
             when(despesaPorSubareaService.buscarSubareas(10, 2025)).thenReturn(umaResposta());
 
-            // when + then: o 10 vem do CAMINHO e o 2025 da QUERY (RN9)
+            // when + then
             mockMvc.perform(get("/api/despesas-por-area/10/subareas").param("ano", "2025"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.codFuncao").value(10))

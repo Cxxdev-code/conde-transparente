@@ -21,25 +21,12 @@ import br.conde.transparente.exception.RecursoNaoEncontradoException;
 import br.conde.transparente.fixture.ResumoAnualFixture;
 import br.conde.transparente.repository.ResumoAnualRepository;
 
-/**
- * Teste de UNIDADE do AnoService.
- *
- * - É AQUI que a regra do ano é testada (nulo → mais recente; inexistente → 404).
- * - Os outros services só mockam o AnoService e não repetem esses cenários.
- *
- * Estrutura de cada teste (padrão Given / When / Then):
- *   given -> prepara o cenário (o que o mock vai responder)
- *   when  -> chama o método que está sendo testado
- *   then  -> confere o resultado e as interações
- */
-@ExtendWith(MockitoExtension.class) // Liga o Mockito no JUnit 5: ele cria os @Mock e o @InjectMocks.
+@ExtendWith(MockitoExtension.class)
 class AnoServiceTest {
 
-    // Dublê do repository: a view resumo_anual é a referência dos anos que existem.
     @Mock
     private ResumoAnualRepository resumoAnualRepository;
 
-    // Objeto REAL do service, com o mock acima injetado pelo construtor.
     @InjectMocks
     private AnoService anoService;
 
@@ -59,7 +46,6 @@ class AnoServiceTest {
 
             // then
             assertThat(resultado).isEqualTo(2026);
-            // Sem ano, não há o que conferir: o service NÃO deve chamar o existsById.
             verify(resumoAnualRepository, never()).existsById(anyInt());
         }
 
@@ -69,7 +55,7 @@ class AnoServiceTest {
             // given
             when(resumoAnualRepository.findFirstByOrderByAnoDesc()).thenReturn(Optional.empty());
 
-            // when + then (a exceção acontece durante a chamada, então os dois andam juntos)
+            // when + then
             assertThatThrownBy(() -> anoService.resolverAno(null))
                     .isInstanceOf(RecursoNaoEncontradoException.class)
                     .hasMessage("Não há dados disponíveis");
@@ -86,7 +72,6 @@ class AnoServiceTest {
 
             // then
             assertThat(resultado).isEqualTo(2025);
-            // Com ano informado, o service NÃO deve procurar o mais recente.
             verify(resumoAnualRepository, never()).findFirstByOrderByAnoDesc();
         }
 

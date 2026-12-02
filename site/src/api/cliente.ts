@@ -21,11 +21,9 @@ function montarUrl(caminho: string, params: Record<string, string | number | und
     if (valor !== undefined) busca.set(chave, String(valor))
   }
   const query = busca.toString()
-  // URL relativa: em dev o proxy do Vite cuida; em produção o nginx.
   return query ? `${caminho}?${query}` : caminho
 }
 
-// Esperas entre as tentativas (ms). Cobrem os ~15s em que a API reinicia numa atualização.
 const ESPERAS = [1000, 2000, 4000, 8000]
 
 const esperar = (ms: number) => new Promise((resolver) => setTimeout(resolver, ms))

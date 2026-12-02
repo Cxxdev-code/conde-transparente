@@ -36,7 +36,6 @@ public class ReceitasOrigemService {
         return new ReceitasResponse(anoConsultado, total, origens);
     }
 
-
     private List<OrigemReceitaResponse> converterParaOrigens(List<ReceitaPorOrigemEntity> receitas) {
         List<OrigemReceitaResponse> origens = new ArrayList<>();
 

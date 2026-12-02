@@ -24,25 +24,12 @@ import br.conde.transparente.exception.RecursoNaoEncontradoException;
 import br.conde.transparente.fixture.ResumoAnualFixture;
 import br.conde.transparente.service.ResumoAnualService;
 
-/**
- * Teste da CAMADA WEB do ResumoAnualController.
- *
- * - @WebMvcTest sobe um Spring "fatiado": só controllers, @RestControllerAdvice,
- *   conversão JSON e validação. Sem banco, sem JPA, sem Flyway.
- * - MockMvc simula requisições HTTP sem abrir uma porta de verdade.
- * - O service é um @MockitoBean: um mock do Mockito registrado no contexto do Spring.
- *
- * O que este teste garante: URL certa, parâmetros, status HTTP, formato do JSON
- * e que o TratamentoGlobalDeErros transforma exceções no formato padrão de erro.
- */
-@WebMvcTest(ResumoAnualController.class) // Carrega só este controller (e os advices).
+@WebMvcTest(ResumoAnualController.class)
 class ResumoAnualControllerTest {
 
-    // Cliente HTTP falso, configurado pelo próprio @WebMvcTest.
     @Autowired
     private MockMvc mockMvc;
 
-    // Substitui o service real no contexto do Spring. (Antigo @MockBean, removido no Boot 4.)
     @MockitoBean
     private ResumoAnualService resumoAnualService;
 
@@ -61,7 +48,6 @@ class ResumoAnualControllerTest {
             mockMvc.perform(get("/api/resumo"))
                     .andExpect(status().isOk())
                     .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                    // jsonPath lê o JSON da resposta: "$" é a raiz, "$.ano" é o campo ano.
                     .andExpect(jsonPath("$.ano").value(2026))
                     .andExpect(jsonPath("$.anoCompleto").value(true))
                     .andExpect(jsonPath("$.receita").value(1000000.00))
@@ -80,18 +66,17 @@ class ResumoAnualControllerTest {
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.ano").value(2025));
 
-            // Confere que o "2025" da URL chegou como Integer no service.
             verify(resumoAnualService).buscarResumoAnual(2025);
         }
 
         @Test
         @DisplayName("ano inexistente: 404 no formato padrão de erro")
         void deveRetornar404QuandoAnoNaoExiste() throws Exception {
-            // given: o service lança a exceção, como faria com o banco de verdade
+            // given
             when(resumoAnualService.buscarResumoAnual(1990))
                     .thenThrow(new RecursoNaoEncontradoException("Não há dados para o ano 1990"));
 
-            // when + then: o TratamentoGlobalDeErros monta o ErroResposta
+            // when + then
             mockMvc.perform(get("/api/resumo").param("ano", "1990"))
                     .andExpect(status().isNotFound())
                     .andExpect(jsonPath("$.status").value(404))
@@ -103,8 +88,6 @@ class ResumoAnualControllerTest {
         @Test
         @DisplayName("ano não numérico: 400 no formato padrão de erro")
         void deveRetornar400QuandoAnoNaoEhNumero() throws Exception {
-            // Aqui nem precisa configurar o mock: o Spring falha ao converter "abc"
-            // para Integer ANTES de chamar o controller.
             mockMvc.perform(get("/api/resumo").param("ano", "abc"))
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.status").value(400))
@@ -116,11 +99,11 @@ class ResumoAnualControllerTest {
         @Test
         @DisplayName("erro inesperado no service: 500 sem expor detalhes internos")
         void deveRetornar500QuandoOcorreErroInesperado() throws Exception {
-            // given: simula uma falha qualquer (ex.: banco fora do ar)
+            // given
             when(resumoAnualService.buscarResumoAnual(null))
                     .thenThrow(new RuntimeException("conexão recusada"));
 
-            // when + then: a mensagem interna NÃO pode vazar para quem chamou
+            // when + then
             mockMvc.perform(get("/api/resumo"))
                     .andExpect(status().isInternalServerError())
                     .andExpect(jsonPath("$.status").value(500))

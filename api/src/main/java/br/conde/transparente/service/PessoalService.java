@@ -18,11 +18,7 @@ public class PessoalService {
     private final PessoalLrfRepository pessoalLrfRepository;
     private final AnoService anoService;
 
-    /*
-     * RN14: esta rota é uma SÉRIE HISTÓRICA.
-     * - sem ano → todos os quadrimestres (exceção à RN4: NÃO usa o ano mais recente);
-     * - com ano → só os quadrimestres daquele ano; ano inexistente → 404 (via AnoService).
-     */
+    /** Esta rota é uma SÉRIE HISTÓRICA (RN14). */
     public List<PessoalResponse> buscarPessoal(Integer ano) {
         List<PessoalLrfEntity> quadrimestres;
 

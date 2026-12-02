@@ -1,12 +1,3 @@
-/*
- * O "dia" que passa enquanto a pessoa rola a página:
- *   começo  -> céu azul, nuvens fofas e cirros
- *   ~25%    -> passa um avião
- *   ~50%    -> um bando de andorinhas; o céu fecha e chove
- *   ~75%    -> papagaios passam, a chuva vai embora e aparece o arco-íris
- *   fim     -> céu dourado de pôr do sol, chegando na praia
- * Quem decide o que aparece é o CSS, usando a variável --rolagem (0 a 1).
- */
 
 import { Coruja, Morcego } from './Noite.tsx'
 
@@ -48,9 +39,7 @@ function Cumulo({ className }: { className?: string }) {
 function Aviao({ animar }: Props) {
   return (
     <svg viewBox="0 0 320 70" aria-hidden="true" focusable="false">
-      {/* Rastro */}
       <path d="M0 36H118" stroke="var(--cor-sol-laranja)" strokeWidth="4" strokeLinecap="round" opacity="0.85" strokeDasharray="14 10" />
-      {/* Faixa puxada pelo avião */}
       <path d="M120 36L140 36" stroke="#6b5b4d" strokeWidth="1.5" />
       <g>
         {animar && (
@@ -62,7 +51,6 @@ function Aviao({ animar }: Props) {
           Conde-BA ☀
         </text>
       </g>
-      {/* Avião */}
       <g transform="translate(254 14)">
         <path d="M0 22Q2 14 14 14H46Q60 14 64 22Q60 30 46 30H14Q2 30 0 22Z" fill="#ffffff" stroke="#c9d3d8" strokeWidth="1.5" />
         <path d="M24 14L32 0H40L36 14Z" fill="var(--cor-primaria)" />
@@ -175,7 +163,6 @@ export function PassagensNoCeu({ animar }: Props) {
       <div className="passagem passagem--andorinhas">
         {[0, 1, 2, 3, 4].map((i) => (
           <div key={i} className="andorinha" style={{ '--i': i } as React.CSSProperties}>
-            {/* De dia andorinhas; de noite, morcegos no mesmo bando */}
             <span className="so-dia"><Andorinha animar={animar} atraso={i * 0.07} /></span>
             <span className="so-noite"><Morcego animar={animar} atraso={i * 0.05} /></span>
           </div>

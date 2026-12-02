@@ -2,8 +2,6 @@
 # Publica o site (React) na Netlify: https://condetransparente.netlify.app
 # Roda no SEU computador (Git Bash). Precisa ter feito "npx netlify-cli login" uma vez.
 #
-# A API continua na VPS: o arquivo site/public/_redirects faz a Netlify
-# repassar tudo que começa com /api para a VPS.
 set -euo pipefail
 
 SITE_ID="8d683143-58d4-4766-983b-8c8a4b5664f7"   # projeto "condetransparente" na Netlify

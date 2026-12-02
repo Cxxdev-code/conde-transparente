@@ -1,9 +1,6 @@
 import { useEffect, useState, type RefObject } from 'react'
 
-/**
- * Fica true quando o elemento aparece na tela (e continua true depois).
- * Usado para disparar animações só quando a pessoa rola até elas.
- */
+/** Fica true quando o elemento aparece na tela (e continua true depois). */
 export function useVisivel(ref: RefObject<Element | null>, margem = '0px 0px -10% 0px'): boolean {
   const [visivel, setVisivel] = useState(false)
 

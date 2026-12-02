@@ -2,10 +2,6 @@
 # Prepara uma VPS Ubuntu nova para o Conde Transparente. Roda UMA vez, como root.
 #   - instala Docker
 #   - liga o firewall (só SSH, HTTP e HTTPS)
-#   - cria 2 GB de swap (o build da API com Maven precisa de folga de memória)
-#   - desliga login por senha no SSH (só chave)
-#   - gera /opt/conde/deploy/.env com uma senha aleatória para o banco
-#   - agenda o coletor toda segunda-feira às 6h
 set -euo pipefail
 
 PASTA=/opt/conde
@@ -46,7 +42,6 @@ echo "==> Pasta do projeto e senha do banco"
 mkdir -p "$PASTA/deploy"
 if [ ! -f "$PASTA/deploy/.env" ]; then
   SENHA=$(openssl rand -hex 24)
-  # Domínio grátis provisório: o sslip.io transforma o IP em nome (1.2.3.4 -> 1-2-3-4.sslip.io)
   IP=$(hostname -I | awk '{print $1}')
   cat > "$PASTA/deploy/.env" <<EOF
 DB_NAME=conde_transparente

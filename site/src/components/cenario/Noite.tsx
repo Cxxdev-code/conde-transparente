@@ -1,7 +1,4 @@
-/*
- * Elementos da noite: lua, estrelas, morcego, coruja, tartarugas e vagalumes.
- * Só aparecem com o tema "noite" (quem decide é o Layout e o CSS).
- */
+/** Elementos da noite. */
 
 interface Props {
   animar: boolean
@@ -35,11 +32,7 @@ export function Lua({ animar, className }: Props) {
   )
 }
 
-/*
- * Campo de estrelas piscando (posições fixas, para não mudar a cada visita).
- * A parte fracionária de múltiplos de números irracionais espalha os pontos
- * de forma uniforme, sem formar colunas ou linhas.
- */
+/** Campo de estrelas piscando (posições fixas, para não mudar a cada visita). */
 const fracao = (n: number) => n - Math.floor(n)
 const ESTRELAS = Array.from({ length: 70 }, (_, i) => ({
   x: fracao(i * 0.6180339887) * 100,
@@ -106,7 +99,6 @@ export function Coruja({ animar, className, atraso = 0 }: Props) {
 export function Tartaruga({ animar, className, atraso = 0 }: Props) {
   return (
     <svg className={className} viewBox="0 0 60 70" aria-hidden="true" focusable="false">
-      {/* Nadadeiras (mexem alternado, como quem "rema" na areia) */}
       {([[-1, 22], [1, 22], [-1, 48], [1, 48]] as const).map(([lado, y], i) => (
         <g key={i}>
           {animar && (
@@ -117,11 +109,9 @@ export function Tartaruga({ animar, className, atraso = 0 }: Props) {
             transform={`rotate(${lado * (y < 30 ? -30 : 30)} ${30 + lado * 20} ${y})`} fill="#5f8f5a" />
         </g>
       ))}
-      {/* Cabeça */}
       <ellipse cx="30" cy="9" rx="7" ry="8" fill="#6fa868" />
       <circle cx="27" cy="7" r="1.3" fill="#1f1f24" />
       <circle cx="33" cy="7" r="1.3" fill="#1f1f24" />
-      {/* Casco */}
       <ellipse cx="30" cy="36" rx="17" ry="21" fill="#7a5a34" />
       <ellipse cx="30" cy="36" rx="13" ry="17" fill="#9c7a46" />
       <path d="M30 20V52M18 30L42 30M18 42L42 42" stroke="#7a5a34" strokeWidth="2" />

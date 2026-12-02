@@ -13,11 +13,10 @@ import { useAnoSelecionado } from '../hooks/useAnoSelecionado.ts'
 import { useApi } from '../hooks/useApi.ts'
 import { formatarMoeda, formatarMoedaCompacta, formatarPercentual } from '../utils/formatar.ts'
 
-// Limites da LRF para o gasto com pessoal do Executivo municipal (% da Receita Corrente Líquida).
 const LIMITE_MAXIMO = 54
 const LIMITE_PRUDENCIAL = 51.3
 const LIMITE_ALERTA = 48.6
-const ESCALA_MEDIDOR = 70 // o medidor vai de 0% a 70%
+const ESCALA_MEDIDOR = 70
 
 function corDoPessoal(percentual: number): string {
   if (percentual > LIMITE_MAXIMO) return 'var(--cor-negativo)'

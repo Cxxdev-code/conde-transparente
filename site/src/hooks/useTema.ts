@@ -2,11 +2,7 @@ import { useSyncExternalStore } from 'react'
 
 export type Tema = 'dia' | 'noite'
 
-/*
- * Tema do site (dia ou noite), compartilhado por todos os componentes.
- * - Fica salvo no navegador (localStorage): quem escolheu noite volta de noite.
- * - Vai para <html data-tema="...">, e o CSS troca as cores a partir disso.
- */
+/** Tema do site (dia ou noite), compartilhado por todos os componentes. */
 
 const CHAVE = 'conde-tema'
 const ouvintes = new Set<() => void>()
@@ -28,7 +24,6 @@ export function trocarTema() {
   try {
     localStorage.setItem(CHAVE, temaAtual)
   } catch {
-    // Navegador sem localStorage (modo privado antigo): o tema só não fica salvo.
   }
   ouvintes.forEach((avisar) => avisar())
 }

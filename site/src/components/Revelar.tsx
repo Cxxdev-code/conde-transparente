@@ -3,7 +3,6 @@ import { useVisivel } from '../hooks/useVisivel.ts'
 
 interface Props {
   children: ReactNode
-  /** Atraso em milissegundos, para elementos aparecerem um depois do outro. */
   atraso?: number
   como?: ElementType
   className?: string

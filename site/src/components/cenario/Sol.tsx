@@ -20,12 +20,10 @@ export default function Sol({ animar, className }: { animar: boolean; className?
         </radialGradient>
       </defs>
 
-      {/* Brilho pulsando */}
       <circle cx="120" cy="120" r="118" fill="url(#sol-brilho)">
         {animar && <animate attributeName="r" values="100;120;100" dur="4s" repeatCount="indefinite" />}
       </circle>
 
-      {/* Raios girando */}
       <g>
         {animar && (
           <animateTransform attributeName="transform" type="rotate" from="0 120 120" to="360 120 120"

@@ -26,7 +26,6 @@ public class DespesaPorAreaController {
         return ResponseEntity.ok(despesaPorAreaService.buscarDespesasPorArea(ano));
     }
 
-    // RN9: o codFuncao identifica o recurso (vai no caminho); o ano é filtro (vai na query).
     @GetMapping("/despesas-por-area/{codFuncao}/subareas")
     public ResponseEntity<SubareasResponse> buscarSubareas(@PathVariable Integer codFuncao,
             @RequestParam(required = false) Integer ano) {

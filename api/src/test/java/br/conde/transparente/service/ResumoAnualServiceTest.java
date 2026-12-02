@@ -23,34 +23,18 @@ import br.conde.transparente.fixture.ResumoAnualFixture;
 import br.conde.transparente.model.ResumoAnualEntity;
 import br.conde.transparente.repository.ResumoAnualRepository;
 
-/**
- * Teste de UNIDADE do ResumoAnualService.
- *
- * - Não sobe o Spring e não usa banco: roda em milissegundos.
- * - O repository é um "mock" (dublê): nós decidimos o que ele responde.
- * - Assim testamos só a regra do service, isolada do resto.
- *
- * Estrutura de cada teste (padrão Given / When / Then, ou Arrange / Act / Assert):
- *   given -> prepara o cenário (o que o mock vai responder)
- *   when  -> chama o método que está sendo testado
- *   then  -> confere o resultado e as interações
- */
-@ExtendWith(MockitoExtension.class) // Liga o Mockito no JUnit 5: ele cria os @Mock e o @InjectMocks.
+@ExtendWith(MockitoExtension.class)
 class ResumoAnualServiceTest {
 
-    // Dublê do repository. Sem configuração, ele devolve "vazio" (null, Optional.empty, lista vazia).
     @Mock
     private ResumoAnualRepository resumoAnualRepository;
 
-    // Dublê do service que decide o ano (a regra dele é testada no AnoServiceTest).
     @Mock
     private AnoService anoService;
 
-    // Objeto REAL do service, com os mocks acima injetados pelo construtor.
     @InjectMocks
     private ResumoAnualService resumoAnualService;
 
-    // @Nested agrupa os testes por método: o relatório fica organizado como uma árvore.
     @Nested
     @DisplayName("buscarResumoAnual(ano)")
     class BuscarResumoAnual {
@@ -74,7 +58,7 @@ class ResumoAnualServiceTest {
         @Test
         @DisplayName("sem ano: busca o resumo do ano que o AnoService escolheu")
         void deveUsarOAnoResolvidoQuandoAnoNaoInformado() {
-            // given: o AnoService decide que o ano mais recente é 2026
+            // given
             when(anoService.resolverAno(null)).thenReturn(2026);
             when(resumoAnualRepository.findById(2026))
                     .thenReturn(Optional.of(ResumoAnualFixture.umResumoDoAno(2026)));
@@ -94,7 +78,7 @@ class ResumoAnualServiceTest {
             when(anoService.resolverAno(1990))
                     .thenThrow(new RecursoNaoEncontradoException("Não há dados para o ano 1990"));
 
-            // when + then (a exceção acontece durante a chamada, então os dois andam juntos)
+            // when + then
             assertThatThrownBy(() -> resumoAnualService.buscarResumoAnual(1990))
                     .isInstanceOf(RecursoNaoEncontradoException.class)
                     .hasMessage("Não há dados para o ano 1990");

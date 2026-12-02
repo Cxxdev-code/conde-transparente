@@ -14,7 +14,6 @@ function DetalheDaArea({ codFuncao, ano, aoFechar }: { codFuncao: number; ano: n
   const detalhe = useApi(() => buscarSubareas(codFuncao, ano), [codFuncao, ano])
   const ref = useRef<HTMLElement>(null)
 
-  // No celular o detalhe aparece embaixo da lista inteira: leva a tela até ele.
   useEffect(() => {
     if (window.matchMedia('(max-width: 1000px)').matches) {
       ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -47,7 +46,6 @@ function DetalheDaArea({ codFuncao, ano, aoFechar }: { codFuncao: number; ano: n
 export default function Despesas() {
   const { anos, ano, definirAno } = useAnoSelecionado()
   const despesas = useApi(ano ? () => buscarDespesasPorArea(ano) : null, [ano])
-  // Área aberta no detalhe, junto com o ano em que foi escolhida: ao trocar de ano, o detalhe fecha.
   const [aberta, setAberta] = useState<{ codFuncao: number; ano: number } | null>(null)
   const areaAberta = aberta && aberta.ano === ano ? aberta.codFuncao : null
 

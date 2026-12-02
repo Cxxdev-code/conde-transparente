@@ -1,10 +1,6 @@
 import { useEffect } from 'react'
 
-/**
- * Publica o quanto a página foi rolada (de 0 no topo a 1 no fim) na variável CSS --rolagem.
- * O CSS usa esse número para trocar a cor do céu e passar o avião, as aves e a chuva.
- * Atualiza no máximo uma vez por quadro (requestAnimationFrame), para não pesar.
- */
+/** Publica o quanto a página foi rolada (de 0 no topo a 1 no fim) na variável CSS --rolagem. */
 export function useRolagem() {
   useEffect(() => {
     const raiz = document.documentElement
@@ -24,7 +20,6 @@ export function useRolagem() {
     atualizar()
     window.addEventListener('scroll', agendar, { passive: true })
     window.addEventListener('resize', agendar)
-    // O conteúdo chega depois (dados da API), e a altura da página muda: recalcula.
     const observador = new ResizeObserver(agendar)
     observador.observe(document.body)
 

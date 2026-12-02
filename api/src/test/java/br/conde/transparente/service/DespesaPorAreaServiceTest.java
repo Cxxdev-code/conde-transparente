@@ -24,29 +24,15 @@ import br.conde.transparente.fixture.DespesaPorAreaFixture;
 import br.conde.transparente.model.DespesaPorAreaEntity;
 import br.conde.transparente.repository.DespesaPorAreaRepository;
 
-/**
- * Teste de UNIDADE do DespesaPorAreaService.
- *
- * - O repository e o AnoService são mocks; as entidades são reais (fixture).
- * - A regra do ano é testada no AnoServiceTest: aqui só conferimos que ela é usada.
- *
- * Estrutura de cada teste (padrão Given / When / Then):
- *   given -> prepara o cenário (o que os mocks vão responder)
- *   when  -> chama o método que está sendo testado
- *   then  -> confere o resultado e as interações
- */
 @ExtendWith(MockitoExtension.class)
 class DespesaPorAreaServiceTest {
 
-    // Dublê do repository da view despesa_por_area.
     @Mock
     private DespesaPorAreaRepository despesaPorAreaRepository;
 
-    // Dublê do service que decide o ano.
     @Mock
     private AnoService anoService;
 
-    // Objeto REAL do service, com os mocks acima injetados pelo construtor.
     @InjectMocks
     private DespesaPorAreaService despesaPorAreaService;
 
@@ -83,7 +69,7 @@ class DespesaPorAreaServiceTest {
             // when
             DespesasPorAreaResponse resultado = despesaPorAreaService.buscarDespesasPorArea(2025);
 
-            // then: isEqualByComparingTo ignora a escala do BigDecimal
+            // then
             assertThat(resultado.total()).isEqualByComparingTo("107948765.98");
         }
 

@@ -33,7 +33,6 @@ export default function ConhecaConde() {
           </div>
           <div className="ficha__item">
             <dt>Densidade em 2026</dt>
-            {/* Calculada: estimativa de 2026 dividida pela área do município */}
             <dd>{decimal.format(MUNICIPIO.populacaoEstimada2026 / MUNICIPIO.areaKm2)} moradores por km²</dd>
           </div>
           <div className="ficha__item">

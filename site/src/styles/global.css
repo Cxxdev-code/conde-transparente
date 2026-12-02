@@ -1,6 +1,3 @@
-/* =========================================================================
-   Base
-   ========================================================================= */
 *, *::before, *::after { box-sizing: border-box; }
 
 html { background: var(--cor-fundo); --rolagem: 0; }
@@ -29,9 +26,6 @@ a { color: var(--cor-primaria); font-weight: 700; }
 .layout { min-height: 100vh; display: flex; flex-direction: column; overflow-x: clip; }
 .container { width: 100%; max-width: var(--largura-max); margin: 0 auto; padding: 0 var(--espaco-4); }
 
-/* =========================================================================
-   Céu (cabeçalho): nuvens, gaivotas e sol
-   ========================================================================= */
 .ceu {
   position: relative;
   overflow: hidden;
@@ -47,7 +41,7 @@ a { color: var(--cor-primaria); font-weight: 700; }
   right: max(2%, calc(50% - 640px));
   width: 250px;
   height: 250px;
-  border-radius: 50%; /* só o círculo do sol recebe o clique escondido */
+  border-radius: 50%;
 }
 .astro__desenho { width: 100%; height: 100%; display: block; animation: surgir-astro 0.8s var(--mola); }
 @keyframes surgir-astro { from { transform: translateY(60px) scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -76,7 +70,7 @@ a { color: var(--cor-primaria); font-weight: 700; }
 .ceu__barra {
   position: relative;
   z-index: 3;
-  pointer-events: none; /* a área vazia da barra não pode tampar o clique no sol */
+  pointer-events: none;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -116,9 +110,6 @@ a { color: var(--cor-primaria); font-weight: 700; }
 .menu a:hover { transform: translateY(-3px); background: #fff; box-shadow: 0 6px 14px rgb(8 80 106 / 0.2); }
 .menu a[aria-current='page'] { background: var(--cor-primaria); color: var(--cor-primaria-contraste); }
 
-/* =========================================================================
-   O dia passando com a rolagem (--rolagem vai de 0 no topo a 1 no fim)
-   ========================================================================= */
 .ceu-fundo { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
 .ceu-fundo > div { position: absolute; inset: 0; }
 .ceu-fundo__dia { background: linear-gradient(180deg, #a9dcf3 0%, #d7f1fb 45%, var(--cor-fundo) 100%); }
@@ -131,7 +122,6 @@ a { color: var(--cor-primaria); font-weight: 700; }
   opacity: clamp(0, (var(--rolagem) - 0.78) * 5, 1);
 }
 
-/* Nuvens, chuva e arco-íris nas laterais (atrás do papel e dos coqueiros) */
 .tempo { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
 .tempo__lado { position: absolute; top: 0; bottom: 0; width: calc((100vw - var(--largura-max)) / 2); overflow: hidden; }
 .tempo__lado--esquerda { left: 0; }
@@ -172,27 +162,20 @@ a { color: var(--cor-primaria); font-weight: 700; }
   opacity: min(clamp(0, (var(--rolagem) - 0.72) * 8, 1), clamp(0, (0.97 - var(--rolagem)) * 8, 1));
 }
 
-/* O que cruza a tela inteira por cima: avião e bandos de aves */
 .passagens { position: fixed; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; }
 .passagem { position: absolute; left: 0; }
 .passagem svg { display: block; width: 100%; height: auto; }
 
-/* Avião: aparece entre 12% e 40% da rolagem, da esquerda para a direita */
 .passagem--aviao { top: 9vh; width: 280px; transform: translateX(calc((var(--rolagem) - 0.12) / 0.28 * (100vw + 320px) - 320px)); }
 
-/* Andorinhas: entre 40% e 65%, da direita para a esquerda, em formação de "V" */
 .passagem--andorinhas { top: 15vh; width: 220px; height: 90px; transform: translateX(calc(100vw - (var(--rolagem) - 0.4) / 0.25 * (100vw + 260px))); }
 .andorinha { position: absolute; width: 36px; left: calc(var(--i) * 40px); }
 .andorinha:nth-child(1) { top: 40px; } .andorinha:nth-child(2) { top: 20px; } .andorinha:nth-child(3) { top: 0; }
 .andorinha:nth-child(4) { top: 22px; } .andorinha:nth-child(5) { top: 44px; }
 
-/* Papagaios: entre 62% e 87%, da direita para a esquerda */
 .passagem--papagaios { top: 22vh; width: 200px; height: 80px; transform: translateX(calc(100vw - (var(--rolagem) - 0.62) / 0.25 * (100vw + 240px))); }
 .papagaio { position: absolute; width: 74px; left: calc(var(--i) * 90px); top: calc(var(--i) * 24px); animation: planar 2.4s ease-in-out infinite; }
 
-/* =========================================================================
-   Coqueiros fixos nas laterais (atrás do papel)
-   ========================================================================= */
 .coqueiro {
   position: fixed;
   bottom: 0;
@@ -204,9 +187,6 @@ a { color: var(--cor-primaria); font-weight: 700; }
 .coqueiro--esquerda { left: max(calc(50% - 900px), -140px); transform: scaleX(-1); }
 .coqueiro--direita { right: max(calc(50% - 900px), -140px); }
 
-/* =========================================================================
-   Papel: área central do conteúdo
-   ========================================================================= */
 .papel {
   position: relative;
   z-index: 2;
@@ -221,12 +201,8 @@ a { color: var(--cor-primaria); font-weight: 700; }
   box-shadow: var(--sombra-forte), inset 0 0 0 6px var(--cor-papel), inset 0 0 0 8px var(--cor-borda);
 }
 
-/* =========================================================================
-   Praia (rodapé): mar, areia, boi, caranguejo e enfeites
-   ========================================================================= */
 .praia { position: relative; z-index: 3; margin-top: var(--espaco-5); --borda-praia: max(2%, calc(50% - 700px)); }
 
-/* Horizonte: céu baixo, aves e mar ao fundo com barcos */
 .praia__horizonte {
   position: relative;
   height: 200px;
@@ -277,7 +253,6 @@ a { color: var(--cor-primaria); font-weight: 700; }
 .barco--jangada { left: 66%; bottom: 24px; width: 82px; animation-duration: 44s; animation-delay: -20s; }
 @keyframes deriva-barco { from { transform: translateX(-40px); } to { transform: translateX(60px); } }
 
-/* Mar perto: as ondas (o fundo continua a cor do mar distante) */
 .praia__mar { height: 90px; margin-bottom: -2px; background: var(--cor-mar-claro); }
 .praia__ondas { display: block; width: 100%; height: 100%; }
 
@@ -333,14 +308,10 @@ a { color: var(--cor-primaria); font-weight: 700; }
 .praia__criador strong { color: var(--cor-texto); }
 .praia__criador a { color: var(--cor-primaria); }
 
-/* =========================================================================
-   Conteúdo das páginas
-   ========================================================================= */
 .cabeca-pagina { margin-bottom: var(--espaco-4); }
 .cabeca-pagina h1 { margin-bottom: var(--espaco-2); }
 .cabeca-pagina__lead { margin: 0 0 var(--espaco-4); color: var(--cor-texto-suave); font-size: 1.15rem; max-width: 60ch; }
 
-/* Marca-texto amarelo que "pinta" a palavra ao carregar */
 .marca-texto {
   background: linear-gradient(transparent 58%, rgb(255 210 63 / 0.75) 58%) no-repeat 0 0 / 0% 100%;
   animation: pintar 1.1s 0.4s var(--suave) forwards;
@@ -474,7 +445,6 @@ a { color: var(--cor-primaria); font-weight: 700; }
 .legenda-limites li { color: var(--cor-limite); }
 .legenda-limites li::before { content: ''; display: inline-block; width: 1.4em; margin-right: 0.4em; vertical-align: middle; border-top: 2px dashed var(--cor-limite); }
 
-/* Legenda do Sankey (só no celular): nomes e valores com a cor de cada faixa */
 .legenda-fluxo { display: grid; gap: var(--espaco-3); margin-top: var(--espaco-3); font-size: 0.85rem; line-height: 1.3; }
 .legenda-fluxo h3 { margin: 0 0 var(--espaco-1); font-size: 0.95rem; color: var(--cor-texto-suave); }
 .legenda-fluxo ul { margin: 0; padding: 0; list-style: none; }
@@ -503,7 +473,6 @@ a { color: var(--cor-primaria); font-weight: 700; }
 .barras__item--botao:focus-visible { outline: 3px solid var(--cor-primaria); outline-offset: 2px; }
 .barras__item--botao .barras__nome::after { content: ' ›'; color: var(--cor-texto-suave); }
 
-/* Despesas: lista + detalhe lado a lado no computador, um embaixo do outro no celular */
 .despesas { display: grid; gap: var(--espaco-4); align-items: start; }
 .despesas--com-detalhe { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .detalhe-area { position: sticky; top: var(--espaco-4); animation: entrar-detalhe 0.45s var(--mola); }
@@ -557,7 +526,7 @@ a { color: var(--cor-primaria); font-weight: 700; }
   animation: tremular 3.2s ease-in-out infinite;
 }
 .bandeira__tecido img { display: block; width: 100%; height: auto; }
-/* Brilho que corre pelo tecido, como dobras ao vento */
+
 .bandeira__tecido::after {
   content: '';
   position: absolute;
@@ -595,7 +564,7 @@ a { color: var(--cor-primaria); font-weight: 700; }
 .polaroide__moldura img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 1.2s var(--suave); }
 .polaroide:hover .polaroide__moldura img { transform: scale(1.1); }
 .polaroide figcaption { display: grid; gap: 2px; margin-top: var(--espaco-3); }
-.polaroide figcaption strong { font-family: var(--fonte-titulo); font-size: 1.15rem; color: #08506a; } /* cor fixa: o papel da foto é sempre claro, de dia e de noite */
+.polaroide figcaption strong { font-family: var(--fonte-titulo); font-size: 1.15rem; color: #08506a; }
 .polaroide figcaption span { font-size: var(--tamanho-pequeno); color: #5e5044; }
 
 @media (max-width: 700px) {
@@ -603,7 +572,6 @@ a { color: var(--cor-primaria); font-weight: 700; }
   .ficha__dados { width: 100%; }
 }
 
-/* Convite para a página Conheça Conde (no fim do Início) */
 .convite {
   display: flex; align-items: center; gap: var(--espaco-4);
   padding: var(--espaco-3); border-radius: var(--raio);
@@ -626,7 +594,7 @@ a { color: var(--cor-primaria); font-weight: 700; }
 .praca--visivel .praca__pessoa { opacity: 1; transform: none; }
 .praca--visivel .praca__pessoa--apagada { opacity: 0.15; transform: scale(0.85); transition-delay: 0s; }
 .praca__pessoa:hover { transform: translateY(-4px) scale(1.15); }
-/* Depois da entrada: realce na hora, sem o atraso escalonado */
+
 .praca--pronta .praca__pessoa { transition: opacity 0.15s, transform 0.25s var(--mola); transition-delay: 0s; }
 .praca--pronta .praca__pessoa--acesa { transform: translateY(-3px) scale(1.15); }
 
@@ -702,16 +670,10 @@ a { color: var(--cor-primaria); font-weight: 700; }
 .carregando__coco { display: inline-block; animation: girar 1s linear infinite; margin-right: var(--espaco-2); }
 @keyframes girar { to { transform: rotate(360deg); } }
 
-/* =========================================================================
-   Entrada ao rolar a página
-   ========================================================================= */
 .revelar { opacity: 0; transform: translateY(28px) scale(0.98); transition: opacity 0.7s var(--suave) var(--atraso), transform 0.8s var(--suave) var(--atraso); }
 .revelar--visivel { opacity: 1; transform: none; }
 li.revelar { height: 100%; }
 
-/* =========================================================================
-   Telas menores
-   ========================================================================= */
 @media (max-width: 1000px) {
   .despesas--com-detalhe { grid-template-columns: 1fr; }
   .detalhe-area { position: static; scroll-margin-top: var(--espaco-3); }
@@ -736,19 +698,18 @@ li.revelar { height: 100%; }
   .praia__caranguejo { left: 40%; width: 80px; bottom: 6px; }
   .grafico { height: 360px; }
   .grafico--fluxo { height: 420px; }
-  /* Detalhe por origem: no celular, nome em cima e valor embaixo (não se sobrepõem) */
+
   .barras__item { grid-template-columns: 1fr; padding: var(--espaco-3) var(--espaco-2); }
   .barras__valor { text-align: left; }
   .barras__valor small { display: inline; margin-left: var(--espaco-2); }
   .botao-tema { padding: 0.45em 0.9em; font-size: 0.9rem; }
 }
 
-/* Quem pediu "reduzir movimento" no sistema vê tudo parado */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .revelar { opacity: 1; transform: none; }
   .marca-texto { background-size: 100% 100%; }
-  /* Sem voo, cada ave fica parada num ponto diferente do céu */
+
   .voo--1 { left: 24%; } .voo--2 { left: 30%; } .voo--3 { left: 78%; } .voo--tesourao { left: 52%; }
   .voo--ceu-1 { left: 36%; } .voo--ceu-2 { left: 41%; }
   .medidor__barra { width: var(--preenchido); }

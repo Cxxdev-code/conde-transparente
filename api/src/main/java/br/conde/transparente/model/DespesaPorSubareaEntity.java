@@ -25,7 +25,6 @@ public class DespesaPorSubareaEntity {
 
     private Integer bimestre;
 
-    // A área "dona" desta subárea (12 = Educação, 10 = Saúde...).
     private Integer codFuncao;
 
     private String area;

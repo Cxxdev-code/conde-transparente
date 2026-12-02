@@ -1,4 +1,3 @@
-// Tipos espelhando exatamente o JSON da API (nomes dos campos em português).
 
 export type Anos = number[]
 
@@ -51,7 +50,6 @@ export interface DespesasPorArea {
 export interface SubareaDespesa {
   subarea: string
   valor: number
-  /** Percentual em relação ao total da área (não da prefeitura). */
   percentual: number
 }
 

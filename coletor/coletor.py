@@ -6,9 +6,9 @@ na tabela `siconfi_lancamento` do PostgreSQL. Pode rodar quantas vezes
 quiser: linhas que já existem são atualizadas, não duplicadas.
 
 Uso (com o .venv ativado, dentro da pasta coletor/):
-    python coletor.py                  # anos padrão (2023 até o ano atual)
-    python coletor.py --anos 2025      # só um ano
-    python coletor.py --anos 2024 2025 # vários anos
+    python coletor.py
+    python coletor.py --anos 2025
+    python coletor.py --anos 2024 2025
 """
 
 import argparse
@@ -21,30 +21,17 @@ import psycopg
 import requests
 from dotenv import load_dotenv
 
-# ---------------------------------------------------------------------------
-# Configuração
-# ---------------------------------------------------------------------------
-
 API_BASE = "https://apidatalake.tesouro.gov.br/ords/siconfi/tt"
-COD_IBGE = 2908606          # Conde-BA
+COD_IBGE = 2908606
 ANO_INICIAL = 2023
-PAUSA_ENTRE_CHAMADAS = 1.0  # segundos; evita sobrecarregar a API pública
+PAUSA_ENTRE_CHAMADAS = 1.0
 
-# O que coletar. Cada item vira uma ou mais chamadas à API.
-#   RREO: bimestral (períodos 1 a 6)
-#   RGF : quadrimestral (períodos 1 a 3), só o Poder Executivo
-#   DCA : anual (sem período)
 RELATORIOS = [
-    {"relatorio": "RREO", "anexo": "RREO-Anexo 01", "periodos": range(1, 7)},  # receitas e despesas
-    {"relatorio": "RREO", "anexo": "RREO-Anexo 02", "periodos": range(1, 7)},  # despesa por função (área)
-    {"relatorio": "RGF",  "anexo": "RGF-Anexo 01",  "periodos": range(1, 4)},  # despesa com pessoal x limites
-    {"relatorio": "DCA",  "anexo": "DCA-Anexo I-E", "periodos": [None]},       # balanço anual por função
+    {"relatorio": "RREO", "anexo": "RREO-Anexo 01", "periodos": range(1, 7)},
+    {"relatorio": "RREO", "anexo": "RREO-Anexo 02", "periodos": range(1, 7)},
+    {"relatorio": "RGF",  "anexo": "RGF-Anexo 01",  "periodos": range(1, 4)},
+    {"relatorio": "DCA",  "anexo": "DCA-Anexo I-E", "periodos": [None]},
 ]
-
-
-# ---------------------------------------------------------------------------
-# 1. Buscar na API
-# ---------------------------------------------------------------------------
 
 def montar_requisicao(relatorio, anexo, ano, periodo):
     """Devolve (endpoint, parâmetros) para a chamada à API de cada relatório."""
@@ -70,7 +57,6 @@ def montar_requisicao(relatorio, anexo, ano, periodo):
     if relatorio == "DCA":
         return "dca", {"an_exercicio": ano, "no_anexo": anexo, "id_ente": COD_IBGE}
     raise ValueError(f"Relatório desconhecido: {relatorio}")
-
 
 def buscar(endpoint, params, tentativas=3):
     """
@@ -103,11 +89,6 @@ def buscar(endpoint, params, tentativas=3):
             return itens
         offset += dados.get("limit", 5000)
 
-
-# ---------------------------------------------------------------------------
-# 2. Transformar: item da API -> linha da tabela
-# ---------------------------------------------------------------------------
-
 def para_linha(item, relatorio, ordem):
     """
     Converte um item do JSON no formato da tabela siconfi_lancamento.
@@ -120,9 +101,9 @@ def para_linha(item, relatorio, ordem):
         "relatorio": relatorio,
         "anexo": item["anexo"],
         "exercicio": item["exercicio"],
-        "periodo": item.get("periodo"),                      # DCA não tem
+        "periodo": item.get("periodo"),
         "periodicidade": item.get("periodicidade") or ("A" if relatorio == "DCA" else None),
-        "poder": item.get("co_poder"),                       # só o RGF tem
+        "poder": item.get("co_poder"),
         "rotulo": item.get("rotulo"),
         "cod_conta": item.get("cod_conta"),
         "conta": item["conta"],
@@ -130,12 +111,6 @@ def para_linha(item, relatorio, ordem):
         "valor": item["valor"],
     }
 
-
-# ---------------------------------------------------------------------------
-# 3. Gravar no PostgreSQL
-# ---------------------------------------------------------------------------
-
-# "Upsert": insere; se a linha já existe (mesma chave única), atualiza o valor.
 SQL_UPSERT = """
 INSERT INTO siconfi_lancamento
     (cod_ibge, relatorio, anexo, exercicio, periodo, periodicidade, poder,
@@ -150,7 +125,6 @@ ON CONFLICT ON CONSTRAINT uq_siconfi_lancamento DO UPDATE SET
     coletado_em   = now()
 """
 
-
 def conectar():
     """Lê o .env da raiz do projeto e abre a conexão com o banco."""
     load_dotenv(Path(__file__).resolve().parent.parent / ".env")
@@ -162,17 +136,11 @@ def conectar():
         password=os.environ["DB_PASSWORD"],
     )
 
-
 def gravar(conn, linhas):
     """Grava as linhas numa transação: ou grava todas, ou nenhuma."""
     with conn.transaction():
         with conn.cursor() as cur:
             cur.executemany(SQL_UPSERT, linhas)
-
-
-# ---------------------------------------------------------------------------
-# Programa principal
-# ---------------------------------------------------------------------------
 
 def main():
     parser = argparse.ArgumentParser(description="Coleta dados do SICONFI para Conde-BA")
@@ -191,7 +159,6 @@ def main():
                     itens = buscar(endpoint, params)
                     time.sleep(PAUSA_ENTRE_CHAMADAS)
 
-                    # Ignora linhas sem valor (a API às vezes manda nulo).
                     linhas = [para_linha(item, rel["relatorio"], ordem)
                               for ordem, item in enumerate(itens, start=1)
                               if item.get("valor") is not None]
@@ -204,7 +171,6 @@ def main():
                     print(f"  + {rotulo}: {len(linhas)} linhas")
 
     print(f"\nConcluído: {total} linhas gravadas/atualizadas.")
-
 
 if __name__ == "__main__":
     main()

@@ -1,27 +1,19 @@
-/*
- * Informações sobre o município mostradas na página "Conheça Conde".
- * Só entra aqui o que tem fonte. Os números vêm da API do IBGE
- * (servicodados.ibge.gov.br), consultada em 01/12/2026, sempre no dado mais recente publicado.
- */
+/** Informações sobre o município mostradas na página "Conheça Conde". */
 
 export const MUNICIPIO = {
   nome: 'Conde',
   uf: 'Bahia',
   codigoIbge: 2908606,
-  populacaoCenso2022: 23654, // Censo 2022 (agregado 4714)
-  populacaoEstimada2026: 24484, // Estimativa da população residente 2026 (agregado 6579)
-  areaKm2: 931.106, // Censo 2022 (agregado 4714)
-  densidade: 25.4, // habitantes por km², Censo 2022 (agregado 4714); o site mostra a de 2026, calculada
-  pibMilReais2023: 365282, // PIB dos Municípios 2023, a preços correntes (agregado 5938)
+  populacaoCenso2022: 23654,
+  populacaoEstimada2026: 24484,
+  areaKm2: 931.106,
+  densidade: 25.4,
+  pibMilReais2023: 365282,
   mesorregiao: 'Nordeste Baiano',
   regiaoImediata: 'Alagoinhas',
 }
 
-/*
- * Religião — IBGE, Censo 2022 (agregado 10202): moradores com 10 anos ou mais
- * em domicílios particulares permanentes ocupados. Percentuais oficiais.
- * "pessoas" é quantas, de cada 100, para o desenho da praça (soma 100).
- */
+/** Religião — IBGE, Censo 2022 (agregado 10202). */
 export interface Religiao {
   nome: string
   percentual: number
@@ -46,7 +38,6 @@ export interface Tradicao {
   fonte: { nome: string; url: string }
 }
 
-// Textos com base no material enviado pelo dono do projeto, com as fontes que ele indicou.
 export const TRADICOES: Tradicao[] = [
   {
     icone: '⛪',
@@ -80,11 +71,9 @@ export interface Foto {
   arquivo: string
   titulo: string
   descricao: string
-  /** Texto alternativo para quem usa leitor de tela. */
   alt: string
 }
 
-// TODO: confirmar com o dono do projeto o nome de cada lugar e o autor de cada foto.
 export const FOTOS: Foto[] = [
   {
     arquivo: '/fotos/centro-igreja.jpg',
@@ -117,7 +106,6 @@ export const FOTOS: Foto[] = [
     alt: 'Vista aérea de uma multidão em uma praça à noite, diante de um palco com luzes coloridas',
   },
   {
-    // Local confirmado pelo dono do projeto: Conde, Bahia.
     arquivo: '/fotos/falesia-coqueiros.jpg',
     titulo: 'Coqueiros à beira-mar',
     descricao: 'Do alto, a fileira de coqueiros na areia clara, as pedras na ponta da praia e o mar verde-azulado.',
@@ -132,7 +120,6 @@ export interface Prato {
   alt: string
 }
 
-// TODO: confirmar com o dono do projeto o nome exato de cada prato.
 export const PRATOS: Prato[] = [
   {
     arquivo: '/fotos/prato-lambreta.jpg',

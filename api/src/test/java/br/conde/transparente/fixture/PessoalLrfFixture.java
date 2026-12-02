@@ -8,18 +8,11 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import br.conde.transparente.model.PessoalLrfEntity;
 
-/**
- * Fábrica de objetos de teste para a view pessoal_lrf.
- */
 public final class PessoalLrfFixture {
 
     private PessoalLrfFixture() {
     }
 
-    /**
-     * Cria uma linha da view: o gasto com pessoal de um quadrimestre.
-     * Os limites são os da LRF para o Executivo municipal (48,6 / 51,3 / 54).
-     */
     public static PessoalLrfEntity umQuadrimestre(Integer ano, Integer quadrimestre, String percentual, String situacao) {
         PessoalLrfEntity pessoal = BeanUtils.instantiateClass(PessoalLrfEntity.class);
 
@@ -37,7 +30,6 @@ public final class PessoalLrfFixture {
         return pessoal;
     }
 
-    /** Os 3 quadrimestres de 2025, com os percentuais reais. */
     public static List<PessoalLrfEntity> quadrimestresDe2025() {
         return List.of(
                 umQuadrimestre(2025, 1, "49.30", "Acima do limite de alerta"),

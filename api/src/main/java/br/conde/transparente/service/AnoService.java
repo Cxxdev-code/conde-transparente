@@ -7,14 +7,7 @@ import br.conde.transparente.model.ResumoAnualEntity;
 import br.conde.transparente.repository.ResumoAnualRepository;
 import lombok.RequiredArgsConstructor;
 
-/**
- * Decide qual ano consultar. A regra vale para todas as rotas que recebem ?ano=:
- * - ano nulo        → o ano mais recente que existe no banco;
- * - ano inexistente → 404 (RecursoNaoEncontradoException);
- * - ano existente   → o próprio ano.
- *
- * A referência de "anos que existem" é a view resumo_anual.
- */
+/** Decide qual ano consultar. */
 @Service
 @RequiredArgsConstructor
 public class AnoService {

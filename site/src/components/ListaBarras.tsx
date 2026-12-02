@@ -14,19 +14,13 @@ export interface ItemBarra {
 
 interface Props {
   itens: ItemBarra[]
-  /** Texto depois do percentual (ex.: "do total", "da área"). */
   sufixoPercentual?: string
-  /** Se informado, cada linha vira um botão (ex.: abrir o detalhe de uma área). */
   aoEscolher?: (item: ItemBarra) => void
   escolhido?: string | number | null
-  /** Rótulo para leitores de tela de cada botão: recebe o nome do item. */
   rotuloBotao?: (nome: string) => string
 }
 
-/**
- * Lista de barras que crescem quando aparecem na tela.
- * A maior ocupa a barra inteira; as outras são proporcionais a ela.
- */
+/** Lista de barras que crescem quando aparecem na tela. */
 export default function ListaBarras({ itens, sufixoPercentual = 'do total', aoEscolher, escolhido, rotuloBotao }: Props) {
   const ref = useRef<HTMLUListElement>(null)
   const visivel = useVisivel(ref)

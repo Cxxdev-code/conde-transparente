@@ -15,15 +15,12 @@ import { useTema, type Tema } from '../hooks/useTema.ts'
 import { lerCor } from '../utils/cores.ts'
 import { formatarMoeda, formatarMoedaCompacta, formatarPercentual } from '../utils/formatar.ts'
 
-
-// Celular: os nomes vão para cima de cada barra, para as barras usarem a largura toda.
 function opcaoBarras(dados: DadosReceitas, tema: Tema, estreito: boolean): EChartsOption {
   const cores = [1, 2, 3, 4, 5].map((n) => lerCor(`--cor-grafico-${n}`))
   const texto = lerCor('--cor-texto')
   const textoSuave = lerCor('--cor-texto-suave')
   const fonte = lerCor('--fonte-base')
 
-  // A ordem da API (1 a 5) define a cor; o gráfico mostra da maior para a menor.
   const itens = dados.origens
     .map((o, i) => ({ ...o, cor: cores[i % cores.length] }))
     .sort((a, b) => a.valor - b.valor)
@@ -56,7 +53,7 @@ function opcaoBarras(dados: DadosReceitas, tema: Tema, estreito: boolean): EChar
       axisTick: { show: false },
       axisLine: { lineStyle: { color: lerCor('--cor-moldura') } },
       axisLabel: estreito
-        ? // dentro do gráfico, alinhado à esquerda e acima da barra
+        ?
           { inside: true, align: 'left', verticalAlign: 'bottom', padding: [0, 0, 16, 2], color: texto, fontWeight: 700, fontSize: 12, width: Math.max(160, window.innerWidth - 150), overflow: 'truncate' }
         : { width: 190, overflow: 'break', fontWeight: 600, color: texto },
     },
@@ -68,7 +65,6 @@ function opcaoBarras(dados: DadosReceitas, tema: Tema, estreito: boolean): EChar
           value: o.valor,
           itemStyle: { color: o.cor, borderRadius: [0, 12, 12, 0] },
         })),
-        // textBorderWidth 0: sem o contorno claro padrão, que de noite parecia texto duplicado
         label: {
           show: true, position: 'right', fontWeight: 800, color: texto, textBorderWidth: 0,
           fontSize: estreito ? 11 : 12, formatter: (p) => formatarMoedaCompacta(Number(p.value)),
@@ -76,7 +72,6 @@ function opcaoBarras(dados: DadosReceitas, tema: Tema, estreito: boolean): EChar
         emphasis: { focus: 'self', itemStyle: { shadowBlur: 16, shadowColor: tema === 'noite' ? 'rgba(124,198,232,0.5)' : 'rgba(11,110,143,0.35)' } },
         showBackground: true,
         backgroundStyle: { color: lerCor('--cor-trilho'), borderRadius: [0, 12, 12, 0] },
-        // Barras crescem uma depois da outra, com um leve "quique" no final.
         animationDuration: 1400,
         animationEasing: 'elasticOut',
         animationDelay: (i: number) => (itens.length - 1 - i) * 160,
@@ -90,7 +85,7 @@ function opcaoBarras(dados: DadosReceitas, tema: Tema, estreito: boolean): EChar
 export default function Receitas() {
   const { anos, ano, definirAno } = useAnoSelecionado()
   const receitas = useApi(ano ? () => buscarReceitas(ano) : null, [ano])
-  const tema = useTema() // as cores do gráfico mudam de dia para noite
+  const tema = useTema()
   const estreito = useTelaEstreita()
   const option = useMemo(
     () => (receitas.dados ? opcaoBarras(receitas.dados, tema, estreito) : null),

@@ -23,16 +23,6 @@ import br.conde.transparente.exception.RecursoNaoEncontradoException;
 import br.conde.transparente.fixture.DespesaPorSubareaFixture;
 import br.conde.transparente.repository.DespesaPorSubareaRepository;
 
-/**
- * Teste de UNIDADE do DespesaPorSubareaService.
- *
- * Novidade em relação ao CT-11: o percentual NÃO vem da view, é calculado aqui (RN8).
- *
- * Estrutura de cada teste (padrão Given / When / Then):
- *   given -> prepara o cenário (o que os mocks vão responder)
- *   when  -> chama o método que está sendo testado
- *   then  -> confere o resultado e as interações
- */
 @ExtendWith(MockitoExtension.class)
 class DespesaPorSubareaServiceTest {
 
@@ -72,7 +62,7 @@ class DespesaPorSubareaServiceTest {
         @Test
         @DisplayName("percentual: calculado sobre o total da área, com 2 casas (RN8)")
         void deveCalcularPercentualSobreOTotalDaArea() {
-            // given: 25 + 75 = 100 → 25,00% e 75,00%
+            // given
             when(anoService.resolverAno(2025)).thenReturn(2025);
             when(despesaPorSubareaRepository.findByAnoAndCodFuncaoOrderByValorDesc(2025, 10)).thenReturn(List.of(
                     DespesaPorSubareaFixture.umaSubarea(2025, 10, "Saúde", "Atenção Básica", "75"),
@@ -89,7 +79,7 @@ class DespesaPorSubareaServiceTest {
         @Test
         @DisplayName("percentual com dízima: arredonda para 2 casas sem lançar ArithmeticException")
         void deveArredondarDizima() {
-            // given: 1 de 3 = 33,333...%
+            // given
             when(anoService.resolverAno(2025)).thenReturn(2025);
             when(despesaPorSubareaRepository.findByAnoAndCodFuncaoOrderByValorDesc(2025, 10)).thenReturn(List.of(
                     DespesaPorSubareaFixture.umaSubarea(2025, 10, "Saúde", "A", "2"),
