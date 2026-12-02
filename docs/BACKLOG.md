@@ -529,10 +529,10 @@ view (5 linhas) → repository (List com 5 entidades) → service (converte e so
 - **RN10** Área que não existe naquele ano → `404` com a mensagem `"Não há despesas da área 99 em 2025"`.
 
 **Critérios de aceite:**
-- [ ] `GET /api/despesas-por-area/10/subareas?ano=2025` → `200` com o JSON acima
-- [ ] `GET /api/despesas-por-area/99/subareas?ano=2025` → `404` no formato padrão
-- [ ] `GET /api/despesas-por-area/abc/subareas` → `400`
-- [ ] A soma das subáreas é igual ao valor da área no CT-11 (24.167.894,78 para Saúde em 2025)
+- [x] `GET /api/despesas-por-area/10/subareas?ano=2025` → `200` com o JSON acima
+- [x] `GET /api/despesas-por-area/99/subareas?ano=2025` → `404` no formato padrão
+- [x] `GET /api/despesas-por-area/abc/subareas` → `400`
+- [x] A soma das subáreas é igual ao valor da área no CT-11 (24.167.894,78 para Saúde em 2025)
 
 > 💡 **Percentual com `BigDecimal`:** `valor.multiply(CEM).divide(total, 2, RoundingMode.HALF_UP)`. Sem o `RoundingMode`, a divisão de uma dízima lança `ArithmeticException`. Guarde o `CEM` como constante (R2.2).
 
@@ -702,7 +702,7 @@ Dica: quebre em métodos privados (`montarNos`, `montarLigacoes`, `adicionarBala
 | CT-09 | Testes | ✅ Pronto |
 | CT-10 | `GET /api/receitas` | ✅ Pronto |
 | CT-11 | `GET /api/despesas-por-area` | ✅ Pronto |
-| CT-12 | `GET /api/despesas-por-area/{codFuncao}/subareas` | ⬜ A fazer |
+| CT-12 | `GET /api/despesas-por-area/{codFuncao}/subareas` | ✅ Pronto |
 | CT-13 | `GET /api/fluxo` (Sankey) | ⬜ A fazer |
 | CT-14 | `GET /api/pessoal` | ⬜ A fazer |
 | CT-15 | CORS | 🚫 Cancelada (proxy no mesmo endereço) |
