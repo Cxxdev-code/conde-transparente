@@ -2,7 +2,7 @@ package br.conde.transparente.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -21,7 +21,6 @@ import br.conde.transparente.dto.OrigemReceitaResponse;
 import br.conde.transparente.dto.ReceitasResponse;
 import br.conde.transparente.exception.RecursoNaoEncontradoException;
 import br.conde.transparente.fixture.ReceitaPorOrigemFixture;
-import br.conde.transparente.fixture.ResumoAnualFixture;
 import br.conde.transparente.model.ReceitaPorOrigemEntity;
 import br.conde.transparente.repository.ReceitaPorOrigemRepository;
 
@@ -29,7 +28,7 @@ import br.conde.transparente.repository.ReceitaPorOrigemRepository;
  * Teste de UNIDADE do ReceitasOrigemService.
  *
  * - Não sobe o Spring e não usa banco: roda em milissegundos.
- * - O repository e o ResumoAnualService são mocks: nós decidimos o que eles respondem.
+ * - O repository e o AnoService são mocks: nós decidimos o que eles respondem.
  * - As entidades são REAIS, criadas pela ReceitaPorOrigemFixture.
  *
  * Estrutura de cada teste (padrão Given / When / Then):
@@ -44,9 +43,9 @@ class ReceitasOrigemServiceTest {
     @Mock
     private ReceitaPorOrigemRepository receitaPorOrigemRepository;
 
-    // Dublê do service do resumo: é ele que sabe qual é o ano mais recente.
+    // Dublê do service que decide o ano (a regra dele é testada no AnoServiceTest).
     @Mock
-    private ResumoAnualService resumoAnualService;
+    private AnoService anoService;
 
     // Objeto REAL do service, com os dois mocks acima injetados pelo construtor.
     @InjectMocks
@@ -61,6 +60,7 @@ class ReceitasOrigemServiceTest {
         void deveMontarRespostaQuandoAnoExiste() {
             // given
             List<ReceitaPorOrigemEntity> origens2025 = ReceitaPorOrigemFixture.origensDoAno(2025);
+            when(anoService.resolverAno(2025)).thenReturn(2025);
             when(receitaPorOrigemRepository.findByAnoOrderByOrdem(2025)).thenReturn(origens2025);
 
             // when
@@ -76,14 +76,13 @@ class ReceitasOrigemServiceTest {
                             "Transferências de outras instituições públicas",
                             "Impostos, taxas e contribuições de melhoria",
                             "Outras receitas (rendimentos de aplicações e demais)");
-            // Com ano informado, o service NÃO deve procurar o mais recente.
-            verify(resumoAnualService, never()).buscarResumoAnual(any());
         }
 
         @Test
         @DisplayName("total: é a soma dos valores das origens (RN5)")
         void deveSomarOsValoresDasOrigensNoTotal() {
             // given
+            when(anoService.resolverAno(2025)).thenReturn(2025);
             when(receitaPorOrigemRepository.findByAnoOrderByOrdem(2025))
                     .thenReturn(ReceitaPorOrigemFixture.origensDoAno(2025));
 
@@ -100,6 +99,7 @@ class ReceitasOrigemServiceTest {
             // given
             ReceitaPorOrigemEntity uniao = ReceitaPorOrigemFixture.umaOrigem(
                     2025, 1, "Transferências da União", "83605601.13", "60.74");
+            when(anoService.resolverAno(2025)).thenReturn(2025);
             when(receitaPorOrigemRepository.findByAnoOrderByOrdem(2025)).thenReturn(List.of(uniao));
 
             // when
@@ -112,10 +112,10 @@ class ReceitasOrigemServiceTest {
         }
 
         @Test
-        @DisplayName("sem ano: usa o ano mais recente do resumo")
-        void deveUsarAnoMaisRecenteQuandoAnoNaoInformado() {
-            // given
-            when(resumoAnualService.buscarResumoAnual(null)).thenReturn(ResumoAnualFixture.umResumoDoAno(2026));
+        @DisplayName("sem ano: usa o ano que o AnoService escolheu")
+        void deveUsarAnoResolvidoQuandoAnoNaoInformado() {
+            // given: o AnoService decide que o ano mais recente é 2026
+            when(anoService.resolverAno(null)).thenReturn(2026);
             when(receitaPorOrigemRepository.findByAnoOrderByOrdem(2026))
                     .thenReturn(ReceitaPorOrigemFixture.origensDoAno(2026));
 
@@ -128,15 +128,30 @@ class ReceitasOrigemServiceTest {
         }
 
         @Test
-        @DisplayName("ano sem dados: lança RecursoNaoEncontradoException")
-        void deveLancarExcecaoQuandoNaoHaReceitasParaOAno() {
+        @DisplayName("ano inexistente: repassa a exceção do AnoService e não consulta a view")
+        void deveRepassarExcecaoDoAnoService() {
             // given
-            when(receitaPorOrigemRepository.findByAnoOrderByOrdem(1990)).thenReturn(List.of());
+            when(anoService.resolverAno(1990))
+                    .thenThrow(new RecursoNaoEncontradoException("Não há dados para o ano 1990"));
 
             // when + then (a exceção acontece durante a chamada, então os dois andam juntos)
             assertThatThrownBy(() -> receitasOrigemService.buscarReceitasPorOrigem(1990))
                     .isInstanceOf(RecursoNaoEncontradoException.class)
-                    .hasMessage("Não há dados de receitas por origem para o ano 1990");
+                    .hasMessage("Não há dados para o ano 1990");
+            verify(receitaPorOrigemRepository, never()).findByAnoOrderByOrdem(anyInt());
+        }
+
+        @Test
+        @DisplayName("ano existe no resumo, mas a view de receitas está vazia: lança RecursoNaoEncontradoException")
+        void deveLancarExcecaoQuandoNaoHaReceitasParaOAno() {
+            // given
+            when(anoService.resolverAno(2025)).thenReturn(2025);
+            when(receitaPorOrigemRepository.findByAnoOrderByOrdem(2025)).thenReturn(List.of());
+
+            // when + then
+            assertThatThrownBy(() -> receitasOrigemService.buscarReceitasPorOrigem(2025))
+                    .isInstanceOf(RecursoNaoEncontradoException.class)
+                    .hasMessage("Não há dados de receitas por origem para o ano 2025");
         }
     }
 }

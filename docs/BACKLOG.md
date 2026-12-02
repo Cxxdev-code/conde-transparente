@@ -279,10 +279,8 @@ Cada rota da Sprint 2 lê uma **view diferente**, e cada view precisa da **sua p
 
 **Contexto:** é o lado esquerdo do Sankey. As origens são sempre 5, na ordem da coluna `ordem`.
 
-> 🟨 **Situação:** a rota está no ar e testada (itens 2 a 5 prontos). **Falta o item 1:** hoje o `ReceitasOrigemService` descobre o ano chamando o `ResumoAnualService`, e não existe `AnoService`. Ao extrair o `AnoService`, o `definirAno` do `ReceitasOrigemService` vira `anoService.resolverAno(ano)` e os testes de "ano nulo" e "ano inexistente" passam para um `AnoServiceTest`.
-
 **O que fazer:**
-1. ⬜ `AnoService` (veja a dica acima). Depois, refatore o `ResumoAnualService` e o `ReceitasOrigemService` para usá-lo também.
+1. ✅ `AnoService` (veja a dica acima). Depois, refatore o `ResumoAnualService` e o `ReceitasOrigemService` para usá-lo também.
 2. **Entidade nova** `ReceitaPorOrigemEntity`, mapeando a view `receita_por_origem`:
 
    | Coluna na view | Tipo no banco | Campo na entidade |
@@ -344,7 +342,7 @@ view (5 linhas) → repository (List com 5 entidades) → service (converte e so
 - [x] `GET /api/receitas` → `200` com o ano 2026
 - [x] `GET /api/receitas?ano=1990` → `404` · `?ano=abc` → `400`
 - [x] As origens vêm na ordem 1 a 5 (dica: `findByAnoOrderByOrdem(Integer ano)`)
-- [ ] O `/api/resumo` continua funcionando depois da refatoração para o `AnoService` (os testes da CT-09 continuam verdes)
+- [x] O `/api/resumo` continua funcionando depois da refatoração para o `AnoService` (os testes da CT-09 continuam verdes)
 
 > 💡 **Somar `BigDecimal` com stream:** `lista.stream().map(Entidade::getValor).reduce(BigDecimal.ZERO, BigDecimal::add)`
 
@@ -571,7 +569,7 @@ view (5 linhas) → repository (List com 5 entidades) → service (converte e so
 | CT-07 | `GET /api/anos` | ✅ Pronto |
 | CT-08 | Tratamento global de erros | ✅ Pronto |
 | CT-09 | Testes | ✅ Pronto |
-| CT-10 | `GET /api/receitas` | 🟨 Em andamento (falta o `AnoService`) |
+| CT-10 | `GET /api/receitas` | ✅ Pronto |
 | CT-11 | `GET /api/despesas-por-area` | ⬜ A fazer |
 | CT-12 | `GET /api/despesas-por-area/{codFuncao}/subareas` | ⬜ A fazer |
 | CT-13 | `GET /api/fluxo` (Sankey) | ⬜ A fazer |

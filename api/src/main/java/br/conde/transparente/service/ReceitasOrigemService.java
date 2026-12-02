@@ -18,10 +18,10 @@ import lombok.RequiredArgsConstructor;
 public class ReceitasOrigemService {
 
     private final ReceitaPorOrigemRepository receitaPorOrigemRepository;
-    private final ResumoAnualService resumoAnualService;
+    private final AnoService anoService;
 
     public ReceitasResponse buscarReceitasPorOrigem(Integer ano) {
-        Integer anoConsultado = definirAno(ano);
+        Integer anoConsultado = anoService.resolverAno(ano);
 
         List<ReceitaPorOrigemEntity> receitas = receitaPorOrigemRepository.findByAnoOrderByOrdem(anoConsultado);
 
@@ -34,15 +34,6 @@ public class ReceitasOrigemService {
         BigDecimal total = somarValores(receitas);
 
         return new ReceitasResponse(anoConsultado, total, origens);
-    }
-
-
-    private Integer definirAno(Integer ano) {
-        if (ano == null) {
-            return resumoAnualService.buscarResumoAnual(null).getAno();
-        } else {
-            return ano;
-        }
     }
 
 
