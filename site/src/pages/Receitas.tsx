@@ -113,13 +113,19 @@ export default function Receitas() {
             Total arrecadado em {receitas.dados.ano}:{' '}
             <strong><NumeroAnimado valor={receitas.dados.total} formatar={formatarMoeda} duracao={1800} /></strong>
           </p>
-          <Revelar className="painel">
-            <Grafico option={option} descricao={`Gráfico de barras com as origens da receita de ${receitas.dados.ano}`} />
-          </Revelar>
-          <section className="secao" aria-labelledby="titulo-detalhe">
-            <Revelar><h2 id="titulo-detalhe">Detalhe por origem</h2></Revelar>
+          {estreito ? (
             <Revelar className="painel"><ListaOrigens origens={receitas.dados.origens} /></Revelar>
-          </section>
+          ) : (
+            <>
+              <Revelar className="painel">
+                <Grafico option={option} descricao={`Gráfico de barras com as origens da receita de ${receitas.dados.ano}`} />
+              </Revelar>
+              <section className="secao" aria-labelledby="titulo-detalhe">
+                <Revelar><h2 id="titulo-detalhe">Detalhe por origem</h2></Revelar>
+                <Revelar className="painel"><ListaOrigens origens={receitas.dados.origens} /></Revelar>
+              </section>
+            </>
+          )}
         </>
       )}
     </>

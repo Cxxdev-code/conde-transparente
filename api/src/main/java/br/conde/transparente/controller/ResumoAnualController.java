@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import br.conde.transparente.model.ResumoAnualEntity;
+import br.conde.transparente.dto.ResumoResponse;
 import br.conde.transparente.service.ResumoAnualService;
 
 import lombok.RequiredArgsConstructor;
@@ -21,7 +21,7 @@ public class ResumoAnualController {
     private final ResumoAnualService resumoAnualService;
 
     @GetMapping("/resumo")
-    public ResponseEntity<ResumoAnualEntity> buscarResumoAnual(@RequestParam(required = false) Integer ano) {
+    public ResponseEntity<ResumoResponse> buscarResumoAnual(@RequestParam(required = false) Integer ano) {
         return ResponseEntity.ok(resumoAnualService.buscarResumoAnual(ano));
     }
 

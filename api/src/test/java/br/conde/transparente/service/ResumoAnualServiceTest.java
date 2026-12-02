@@ -18,6 +18,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import br.conde.transparente.dto.ResumoResponse;
 import br.conde.transparente.exception.RecursoNaoEncontradoException;
 import br.conde.transparente.fixture.ResumoAnualFixture;
 import br.conde.transparente.model.ResumoAnualEntity;
@@ -48,11 +49,24 @@ class ResumoAnualServiceTest {
             when(resumoAnualRepository.findById(2025)).thenReturn(Optional.of(resumo2025));
 
             // when
-            ResumoAnualEntity resultado = resumoAnualService.buscarResumoAnual(2025);
+            ResumoResponse resultado = resumoAnualService.buscarResumoAnual(2025);
 
             // then
-            assertThat(resultado).isSameAs(resumo2025);
-            assertThat(resultado.getAno()).isEqualTo(2025);
+            assertThat(resultado.ano()).isEqualTo(2025);
+        }
+
+        @Test
+        @DisplayName("conversão: copia todos os campos da entidade para o DTO")
+        void deveConverterEntidadeEmResumoResponse() {
+            // given
+            when(anoService.resolverAno(2025)).thenReturn(2025);
+            when(resumoAnualRepository.findById(2025)).thenReturn(Optional.of(ResumoAnualFixture.umResumoDoAno(2025)));
+
+            // when
+            ResumoResponse resultado = resumoAnualService.buscarResumoAnual(2025);
+
+            // then
+            assertThat(resultado).isEqualTo(ResumoAnualFixture.umResumoResponseDoAno(2025));
         }
 
         @Test
@@ -64,10 +78,10 @@ class ResumoAnualServiceTest {
                     .thenReturn(Optional.of(ResumoAnualFixture.umResumoDoAno(2026)));
 
             // when
-            ResumoAnualEntity resultado = resumoAnualService.buscarResumoAnual(null);
+            ResumoResponse resultado = resumoAnualService.buscarResumoAnual(null);
 
             // then
-            assertThat(resultado.getAno()).isEqualTo(2026);
+            assertThat(resultado.ano()).isEqualTo(2026);
             verify(resumoAnualRepository).findById(2026);
         }
 

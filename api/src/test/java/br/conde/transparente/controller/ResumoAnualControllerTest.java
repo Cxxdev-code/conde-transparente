@@ -42,7 +42,7 @@ class ResumoAnualControllerTest {
         void deveRetornar200ComResumoMaisRecente() throws Exception {
             // given
             when(resumoAnualService.buscarResumoAnual(null))
-                    .thenReturn(ResumoAnualFixture.umResumoDoAno(2026));
+                    .thenReturn(ResumoAnualFixture.umResumoResponseDoAno(2026));
 
             // when + then
             mockMvc.perform(get("/api/resumo"))
@@ -59,7 +59,7 @@ class ResumoAnualControllerTest {
         void deveRetornar200ComResumoDoAnoPedido() throws Exception {
             // given
             when(resumoAnualService.buscarResumoAnual(2025))
-                    .thenReturn(ResumoAnualFixture.umResumoDoAno(2025));
+                    .thenReturn(ResumoAnualFixture.umResumoResponseDoAno(2025));
 
             // when + then
             mockMvc.perform(get("/api/resumo").param("ano", "2025"))

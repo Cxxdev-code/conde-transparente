@@ -18,6 +18,20 @@ import Sol from './cenario/Sol.tsx'
 export const FONTE = 'Fonte: Tesouro Nacional — SICONFI (RREO Anexos 1 e 2, RGF Anexo 1), dados declarados pela Prefeitura de Conde-BA'
 
 /** Moldura do site. */
+/** Links das páginas, usados no menu do céu e no menu fixo do celular. */
+function LinksDoMenu({ sufixo }: { sufixo: string }) {
+  return (
+    <>
+      <NavLink to={`/${sufixo}`} end>Início</NavLink>
+      <NavLink to={`/receitas${sufixo}`}>Receitas</NavLink>
+      <NavLink to={`/despesas${sufixo}`}>Despesas</NavLink>
+      <NavLink to="/pessoal">Pessoal</NavLink>
+      <NavLink to="/conde">Conheça Conde</NavLink>
+      <NavLink to="/sobre">Sobre os dados</NavLink>
+    </>
+  )
+}
+
 export default function Layout() {
   const animar = !useMovimentoReduzido()
   const tema = useTema()
@@ -64,12 +78,7 @@ export default function Layout() {
             <span className="marca__destaque">Transparente</span>
           </NavLink>
           <nav aria-label="Principal" className="menu">
-            <NavLink to={`/${sufixo}`} end>Início</NavLink>
-            <NavLink to={`/receitas${sufixo}`}>Receitas</NavLink>
-            <NavLink to={`/despesas${sufixo}`}>Despesas</NavLink>
-            <NavLink to="/pessoal">Pessoal</NavLink>
-            <NavLink to="/conde">Conheça Conde</NavLink>
-            <NavLink to="/sobre">Sobre os dados</NavLink>
+            <LinksDoMenu sufixo={sufixo} />
           </nav>
         </div>
       </header>
@@ -79,6 +88,9 @@ export default function Layout() {
       <Coqueiro animar={animar} className="coqueiro coqueiro--direita" />
 
       <main className="papel">
+        <nav aria-label="Páginas" className="menu-celular">
+          <LinksDoMenu sufixo={sufixo} />
+        </nav>
         <Outlet />
       </main>
 

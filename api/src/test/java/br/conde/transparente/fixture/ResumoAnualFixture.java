@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import org.springframework.beans.BeanUtils;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import br.conde.transparente.dto.ResumoResponse;
 import br.conde.transparente.model.ResumoAnualEntity;
 
 public final class ResumoAnualFixture {
@@ -28,5 +29,12 @@ public final class ResumoAnualFixture {
         ReflectionTestUtils.setField(resumo, "pessoalSituacao", "REGULAR");
 
         return resumo;
+    }
+
+    /** O mesmo resumo já no formato de resposta da API. */
+    public static ResumoResponse umResumoResponseDoAno(Integer ano) {
+        return new ResumoResponse(ano, 6, 3, true,
+                new BigDecimal("1000000.00"), new BigDecimal("900000.00"), new BigDecimal("850000.00"),
+                new BigDecimal("800000.00"), new BigDecimal("100000.00"), new BigDecimal("48.50"), "REGULAR");
     }
 }
