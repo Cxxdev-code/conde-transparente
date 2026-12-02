@@ -661,10 +661,10 @@ Dica: quebre em métodos privados (`montarNos`, `montarLigacoes`, `adicionarBala
 - **RN15** Ordenado por ano e quadrimestre, do mais antigo para o mais novo.
 
 **Critérios de aceite:**
-- [ ] `GET /api/pessoal` → `200`, com 11 itens e 2023-1 primeiro
-- [ ] `GET /api/pessoal?ano=2025` → 3 itens · `?ano=1990` → `404`
-- [ ] Dinheiro e percentuais em `BigDecimal` (R2.3)
-- [ ] Dica: `findAllByOrderByAnoAscQuadrimestreAsc()` e `findByAnoOrderByQuadrimestre(Integer ano)`
+- [x] `GET /api/pessoal` → `200`, com 11 itens e 2023-1 primeiro
+- [x] `GET /api/pessoal?ano=2025` → 3 itens · `?ano=1990` → `404`
+- [x] Dinheiro e percentuais em `BigDecimal` (R2.3)
+- [x] Dica: `findAllByOrderByAnoAscQuadrimestreAsc()` e `findByAnoOrderByQuadrimestre(Integer ano)`
 
 ---
 
@@ -704,7 +704,7 @@ Dica: quebre em métodos privados (`montarNos`, `montarLigacoes`, `adicionarBala
 | CT-11 | `GET /api/despesas-por-area` | ✅ Pronto |
 | CT-12 | `GET /api/despesas-por-area/{codFuncao}/subareas` | ✅ Pronto |
 | CT-13 | `GET /api/fluxo` (Sankey) | ✅ Pronto |
-| CT-14 | `GET /api/pessoal` | ⬜ A fazer |
+| CT-14 | `GET /api/pessoal` | ✅ Pronto |
 | CT-15 | CORS | 🚫 Cancelada (proxy no mesmo endereço) |
 
 Legenda: ⬜ A fazer · 🟨 Em andamento · 🟦 Em revisão · ✅ Pronto · 🚫 Cancelada
