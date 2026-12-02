@@ -68,7 +68,6 @@ html[data-tema='noite'] .so-dia { display: none !important; }
 [data-tema='noite'] .menu a:hover { background: rgb(255 255 255 / 0.2); }
 [data-tema='noite'] .menu a[aria-current='page'] { background: var(--cor-primaria); color: var(--cor-primaria-contraste); }
 [data-tema='noite'] .aviso { background: #3a3017; color: #ffd77a; }
-[data-tema='noite'] .em-breve { background: #172745; }
 [data-tema='noite'] .ficha__item { background: #22355a; }
 [data-tema='noite'] .ficha__item--destaque { background: #3a3417; }
 [data-tema='noite'] .praia__texto { background: rgb(20 33 58 / 0.88); }

@@ -22,6 +22,22 @@ Tesouro Nacional (SICONFI)          IBGE
 3. **API** (`api/`): lê as views e entrega JSON em `/api/...`.
 4. **Site** (`site/`): mostra os dados com gráficos, animações, modo noite e a página "Conheça Conde".
 
+## Rotas da API
+
+Todas aceitam `?ano=` (sem ele, usam o ano mais recente). Ano inexistente → `404`; ano inválido → `400`.
+
+| Rota | O que devolve | View |
+|---|---|---|
+| `GET /api/anos` | Anos com dados | `resumo_anual` |
+| `GET /api/resumo` | Receita, despesa, saldo e gasto com pessoal do ano | `resumo_anual` |
+| `GET /api/receitas` | As 5 origens da receita | `receita_por_origem` |
+| `GET /api/despesas-por-area` | As áreas de despesa, da maior para a menor | `despesa_por_area` |
+| `GET /api/despesas-por-area/{codFuncao}/subareas` | No que uma área gastou | `despesa_por_subarea` |
+| `GET /api/fluxo` | Nós e ligações do Sankey (origens → prefeitura → áreas) | — (usa receitas e despesas) |
+| `GET /api/pessoal` | Gasto com pessoal x limites da LRF. Sem `?ano=`, a série inteira | `pessoal_lrf` |
+
+Regras de negócio e testes de cada rota: [`docs/BACKLOG.md`](docs/BACKLOG.md).
+
 ## Pastas
 
 | Pasta | O que tem | Quem cuida |

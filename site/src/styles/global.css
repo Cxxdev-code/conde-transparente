@@ -465,21 +465,57 @@ a { color: var(--cor-primaria); font-weight: 700; }
 .revelar--visivel .barras__preenchido { width: var(--largura); }
 .barras__item:hover .barras__preenchido { filter: brightness(1.12) saturate(1.2); }
 
-/* Prévia do Sankey */
-.em-breve {
-  display: grid; place-items: center; gap: var(--espaco-2);
-  min-height: 240px; padding: var(--espaco-4);
-  border: 3px dashed var(--cor-moldura); border-radius: var(--raio);
-  background: color-mix(in srgb, var(--cor-ceu-base) 45%, white);
-  text-align: center; color: var(--cor-texto-suave);
-}
-.em-breve svg { width: min(420px, 100%); height: auto; }
-.em-breve strong { font-family: var(--fonte-titulo); font-size: 1.3rem; color: var(--cor-primaria-escura); }
-.fluxo { stroke-dasharray: 10 14; animation: escorrer 1.6s linear infinite; }
-@keyframes escorrer { to { stroke-dashoffset: -48; } }
-
 /* Gráficos */
 .grafico { width: 100%; height: 420px; }
+.grafico--fluxo { height: 700px; }
+.fluxo-rolagem__dica { position: sticky; left: 0; margin: 0 0 var(--espaco-1); font-size: 0.85rem; font-weight: 700; color: var(--cor-texto-suave); }
+.grafico--pessoal { height: 400px; }
+
+/* Textos de apoio dos gráficos */
+.texto-apoio { margin: 0 0 var(--espaco-3); color: var(--cor-texto-suave); max-width: 70ch; }
+.texto-apoio strong { color: var(--cor-texto); }
+.total-destaque__nota { display: block; margin-top: var(--espaco-1); font-size: 0.9rem; color: var(--cor-texto-suave); }
+.links-secao { display: flex; flex-wrap: wrap; gap: var(--espaco-2) var(--espaco-4); margin: var(--espaco-3) 0 0; font-weight: 700; }
+
+/* Barras clicáveis (áreas de despesa) */
+.barras__item--botao {
+  width: 100%; border: 0; margin: 0; font: inherit; color: inherit; text-align: left;
+  background: transparent; cursor: pointer;
+}
+.barras__item--botao[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--cor-barra) 20%, var(--cor-superficie));
+  box-shadow: inset 4px 0 0 var(--cor-barra);
+}
+.barras__item--botao:focus-visible { outline: 3px solid var(--cor-primaria); outline-offset: 2px; }
+.barras__item--botao .barras__nome::after { content: ' ›'; color: var(--cor-texto-suave); }
+
+/* Despesas: lista + detalhe lado a lado no computador, um embaixo do outro no celular */
+.despesas { display: grid; gap: var(--espaco-4); align-items: start; }
+.despesas--com-detalhe { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.detalhe-area { position: sticky; top: var(--espaco-4); animation: entrar-detalhe 0.45s var(--mola); }
+.detalhe-area__topo { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--espaco-2); }
+.detalhe-area h2 { margin-top: 0; }
+.botao-fechar {
+  flex: none; width: 2.4rem; height: 2.4rem; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--cor-trilho); color: var(--cor-texto); font-size: 1rem; font-weight: 800;
+  transition: transform 0.25s var(--mola);
+}
+.botao-fechar:hover { transform: rotate(90deg) scale(1.08); }
+@keyframes entrar-detalhe { from { opacity: 0; transform: translateY(16px); } }
+
+/* Pessoal: cartões por quadrimestre */
+.quadrimestres { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: var(--espaco-3); margin: 0; padding: 0; list-style: none; }
+.quadrimestre {
+  height: 100%; padding: var(--espaco-3); border-radius: var(--raio);
+  background: var(--cor-superficie); border-top: 6px solid var(--cor-situacao);
+  box-shadow: 0 4px 0 rgb(8 80 106 / 0.08);
+}
+.quadrimestre h3 { margin: 0; font-size: 1rem; color: var(--cor-texto-suave); }
+.quadrimestre__percentual { margin: var(--espaco-1) 0 0; font-family: var(--fonte-titulo); font-size: 1.8rem; font-weight: 800; color: var(--cor-situacao); }
+.quadrimestre__situacao { margin: 0 0 var(--espaco-2); font-weight: 700; }
+.quadrimestre dl { margin: 0; font-size: 0.85rem; }
+.quadrimestre dt { color: var(--cor-texto-suave); }
+.quadrimestre dd { margin: 0 0 var(--espaco-1); font-weight: 700; font-variant-numeric: tabular-nums; }
 .total-destaque { margin: 0 0 var(--espaco-4); font-size: 1.15rem; }
 .total-destaque strong { font-family: var(--fonte-titulo); font-size: 1.5rem; color: var(--cor-primaria-escura); }
 
@@ -663,6 +699,8 @@ li.revelar { height: 100%; }
    Telas menores
    ========================================================================= */
 @media (max-width: 1000px) {
+  .despesas--com-detalhe { grid-template-columns: 1fr; }
+  .detalhe-area { position: static; scroll-margin-top: var(--espaco-3); }
   .coqueiro, .tempo { display: none; }
 }
 
@@ -683,6 +721,8 @@ li.revelar { height: 100%; }
   .praia__guarda-sol--1 { left: auto; right: 4%; width: 150px; }
   .praia__caranguejo { left: 40%; width: 80px; bottom: 6px; }
   .grafico { height: 360px; }
+  .fluxo-rolagem { overflow-x: auto; overscroll-behavior-x: contain; margin: 0 calc(-1 * var(--espaco-2)); padding-bottom: var(--espaco-2); }
+  .fluxo-rolagem .grafico--fluxo { min-width: 660px; height: 680px; }
   /* Detalhe por origem: no celular, nome em cima e valor embaixo (não se sobrepõem) */
   .barras__item { grid-template-columns: 1fr; padding: var(--espaco-3) var(--espaco-2); }
   .barras__valor { text-align: left; }

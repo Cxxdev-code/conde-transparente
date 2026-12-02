@@ -26,8 +26,10 @@ npm run preview  # serve o dist localmente
 
 | Rota | Conteúdo |
 |---|---|
-| `/` | Resumo do ano, origens da receita, prévia do Sankey e convite para Conheça Conde |
+| `/` | Resumo do ano, origens da receita, o caminho do dinheiro (Sankey) e convite para Conheça Conde |
 | `/receitas` | Gráfico de barras animado e detalhe por origem |
+| `/despesas` | As áreas de despesa; tocar numa área abre no que ela gastou (subáreas) |
+| `/pessoal` | Gasto com pessoal por quadrimestre x limites da LRF (gráfico de linha e cartões) |
 | `/conde` | Bandeira, dados do IBGE, galeria de fotos, religião (Censo 2022), tradições e pratos |
 | `/sobre` | De onde vêm os dados |
 
@@ -40,12 +42,14 @@ src/
   api/          tipos.ts (JSON da API) e cliente.ts (fetch + ErroApi)
   dados/        conde.ts: IBGE, religião, tradições, fotos e pratos, cada um com fonte
   hooks/        useApi, useAnoSelecionado, useTema (dia/noite), useRolagem (--rolagem),
-                useVisivel (aparece na tela), useMovimentoReduzido
-  components/   Layout (moldura: céu, coqueiros, praia), Grafico (ECharts), NumeroAnimado,
-                Revelar, ListaOrigens, SeletorAno, ConhecaConde, FeETradicoes, Sabores...
+                useVisivel (aparece na tela), useMovimentoReduzido, useTelaEstreita (celular)
+  components/   Layout (moldura: céu, coqueiros, praia), Grafico (ECharts), GraficoFluxo (Sankey),
+                ListaBarras (barras animadas, clicáveis ou não), NumeroAnimado, Revelar,
+                SeletorAno, ConhecaConde, FeETradicoes, Sabores...
     cenario/    desenhos SVG animados: Coqueiro, Sol, Ondas, Boi, Aves, Barcos, GuardaSol,
                 Atmosfera (céu que muda com a rolagem) e Noite (lua, estrelas, tartarugas...)
-  pages/        Inicio, Receitas, Conde, Sobre
+  pages/        Inicio, Receitas, Despesas, Pessoal, Conde, Sobre
+  utils/        formatar.ts (moeda e percentual), cores.ts (lê as cores do tema para os gráficos)
   styles/       tokens.css (cores e medidas), global.css, noite.css (modo noite)
 public/
   fotos/        fotos da cidade e dos pratos
@@ -57,6 +61,7 @@ public/
 - **Cores e medidas:** todas estão em **`src/styles/tokens.css`**. O modo noite troca esses mesmos tokens em `noite.css` (`html[data-tema="noite"]`).
 - **Cenário:** todo em SVG feito no código, sem imagens prontas. As animações dos desenhos usam SMIL (`<animate>`, `<animateTransform>`), que gira em torno de pontos exatos.
 - **Rolagem:** `useRolagem` publica `--rolagem` (de 0 a 1). O CSS usa esse número para trocar a cor do céu e passar o avião, as aves, a chuva e o arco-íris.
+- **Sankey:** no gráfico, as áreas com menos de 2% da despesa (3% no celular) são somadas em "Outras N áreas"; o tooltip lista quais são, e a página Despesas mostra todas. No celular o gráfico mantém a largura mínima e desliza para o lado.
 - **Dados animados:**
   - `NumeroAnimado` conta até o valor exato, e o leitor de tela recebe só o valor final;
   - `Revelar` faz as seções surgirem ao rolar;
