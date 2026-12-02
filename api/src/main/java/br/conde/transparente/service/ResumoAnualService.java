@@ -15,19 +15,14 @@ import lombok.RequiredArgsConstructor;
 public class ResumoAnualService {
 
     private final ResumoAnualRepository resumoAnualRepository;
+    private final AnoService anoService;
 
     public ResumoAnualEntity buscarResumoAnual(Integer ano) {
+        Integer anoConsultado = anoService.resolverAno(ano);
 
-        if (ano == null) {
-            return resumoAnualRepository.findFirstByOrderByAnoDesc()
-                    .orElseThrow(() -> new RecursoNaoEncontradoException(
-                            "Não há dados de resumo anual disponíveis"));
-        } else {
-            return resumoAnualRepository.findById(ano)
-                    .orElseThrow(() -> new RecursoNaoEncontradoException(
-                            "Não há dados para o ano " + ano));
-        }
-
+        return resumoAnualRepository.findById(anoConsultado)
+                .orElseThrow(() -> new RecursoNaoEncontradoException(
+                        "Não há dados para o ano " + anoConsultado));
     }
 
     public List<Integer> buscarAnosDisponiveis() {

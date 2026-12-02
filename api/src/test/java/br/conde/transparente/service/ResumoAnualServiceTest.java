@@ -42,7 +42,11 @@ class ResumoAnualServiceTest {
     @Mock
     private ResumoAnualRepository resumoAnualRepository;
 
-    // Objeto REAL do service, com o mock acima injetado pelo construtor.
+    // Dublê do service que decide o ano (a regra dele é testada no AnoServiceTest).
+    @Mock
+    private AnoService anoService;
+
+    // Objeto REAL do service, com os mocks acima injetados pelo construtor.
     @InjectMocks
     private ResumoAnualService resumoAnualService;
 
@@ -56,6 +60,7 @@ class ResumoAnualServiceTest {
         void deveDevolverResumoQuandoAnoExiste() {
             // given
             ResumoAnualEntity resumo2025 = ResumoAnualFixture.umResumoDoAno(2025);
+            when(anoService.resolverAno(2025)).thenReturn(2025);
             when(resumoAnualRepository.findById(2025)).thenReturn(Optional.of(resumo2025));
 
             // when
@@ -64,50 +69,36 @@ class ResumoAnualServiceTest {
             // then
             assertThat(resultado).isSameAs(resumo2025);
             assertThat(resultado.getAno()).isEqualTo(2025);
-            verify(resumoAnualRepository).findById(2025);
-            // Com ano informado, o service NÃO deve procurar o mais recente.
-            verify(resumoAnualRepository, never()).findFirstByOrderByAnoDesc();
         }
 
         @Test
-        @DisplayName("com ano inexistente: lança RecursoNaoEncontradoException")
-        void deveLancarExcecaoQuandoAnoNaoExiste() {
-            // given
-            when(resumoAnualRepository.findById(1990)).thenReturn(Optional.empty());
-
-            // when + then (a exceção acontece durante a chamada, então os dois andam juntos)
-            assertThatThrownBy(() -> resumoAnualService.buscarResumoAnual(1990))
-                    .isInstanceOf(RecursoNaoEncontradoException.class)
-                    .hasMessage("Não há dados para o ano 1990");
-        }
-
-        @Test
-        @DisplayName("sem ano: devolve o resumo do ano mais recente")
-        void deveDevolverAnoMaisRecenteQuandoAnoNaoInformado() {
-            // given
-            ResumoAnualEntity resumo2026 = ResumoAnualFixture.umResumoDoAno(2026);
-            when(resumoAnualRepository.findFirstByOrderByAnoDesc()).thenReturn(Optional.of(resumo2026));
+        @DisplayName("sem ano: busca o resumo do ano que o AnoService escolheu")
+        void deveUsarOAnoResolvidoQuandoAnoNaoInformado() {
+            // given: o AnoService decide que o ano mais recente é 2026
+            when(anoService.resolverAno(null)).thenReturn(2026);
+            when(resumoAnualRepository.findById(2026))
+                    .thenReturn(Optional.of(ResumoAnualFixture.umResumoDoAno(2026)));
 
             // when
             ResumoAnualEntity resultado = resumoAnualService.buscarResumoAnual(null);
 
             // then
             assertThat(resultado.getAno()).isEqualTo(2026);
-            verify(resumoAnualRepository).findFirstByOrderByAnoDesc();
-            // Sem ano, o service NÃO deve buscar por id. anyInt() = "com qualquer número".
-            verify(resumoAnualRepository, never()).findById(anyInt());
+            verify(resumoAnualRepository).findById(2026);
         }
 
         @Test
-        @DisplayName("sem ano e com banco vazio: lança RecursoNaoEncontradoException")
-        void deveLancarExcecaoQuandoNaoHaNenhumDado() {
+        @DisplayName("ano inexistente: repassa a exceção do AnoService e não consulta o banco")
+        void deveRepassarExcecaoDoAnoService() {
             // given
-            when(resumoAnualRepository.findFirstByOrderByAnoDesc()).thenReturn(Optional.empty());
+            when(anoService.resolverAno(1990))
+                    .thenThrow(new RecursoNaoEncontradoException("Não há dados para o ano 1990"));
 
-            // when + then
-            assertThatThrownBy(() -> resumoAnualService.buscarResumoAnual(null))
+            // when + then (a exceção acontece durante a chamada, então os dois andam juntos)
+            assertThatThrownBy(() -> resumoAnualService.buscarResumoAnual(1990))
                     .isInstanceOf(RecursoNaoEncontradoException.class)
-                    .hasMessage("Não há dados de resumo anual disponíveis");
+                    .hasMessage("Não há dados para o ano 1990");
+            verify(resumoAnualRepository, never()).findById(anyInt());
         }
     }
 
