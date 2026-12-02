@@ -11,7 +11,6 @@ import java.math.BigDecimal;
 
 import org.hibernate.annotations.Immutable;
 
-
 @Entity
 @Table(name = "receita_por_origem")
 @Immutable

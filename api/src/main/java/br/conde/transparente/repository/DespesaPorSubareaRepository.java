@@ -8,6 +8,5 @@ import br.conde.transparente.model.DespesaPorSubareaEntity;
 
 public interface DespesaPorSubareaRepository extends JpaRepository<DespesaPorSubareaEntity, String> {
 
-    // As subáreas de UMA área num ano, da que mais gastou para a que menos gastou.
     List<DespesaPorSubareaEntity> findByAnoAndCodFuncaoOrderByValorDesc(Integer ano, Integer codFuncao);
 }

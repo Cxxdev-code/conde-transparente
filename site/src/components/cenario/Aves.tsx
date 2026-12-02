@@ -1,14 +1,8 @@
-/*
- * Aves comuns no litoral norte da Bahia:
- * - Garça-branca: nos manguezais e na beira d'água, voa com o pescoço recolhido.
- * - Tesourão (fragata): plana alto sobre o mar, asas compridas e cauda em tesoura.
- * - Bem-te-vi: o passarinho de barriga amarela que aparece em todo lugar.
- */
+/** Aves comuns no litoral norte da Bahia. */
 
 interface Props {
   animar: boolean
   className?: string
-  /** Desloca o início da animação (segundos), para as aves não baterem asa juntas. */
   atraso?: number
 }
 
@@ -21,22 +15,18 @@ export function GarcaVoando({ animar, className, atraso = 0 }: Props) {
   const inicio = `${-atraso}s`
   return (
     <svg className={className} viewBox="0 0 100 50" aria-hidden="true" focusable="false">
-      {/* Asa de trás (mais escura, fora de fase) */}
       <path d={ASA_BAIXO} fill="#d9e3e8" transform="translate(-4 0)">
         {animar && (
           <animate attributeName="d" dur="0.9s" begin={inicio} repeatCount="indefinite"
             values={`${ASA_BAIXO};${ASA_MEIO};${ASA_CIMA};${ASA_MEIO};${ASA_BAIXO}`} />
         )}
       </path>
-      {/* Pernas esticadas para trás */}
       <path d="M36 29L12 31M36 30L13 34" stroke="#2b2420" strokeWidth="1.6" strokeLinecap="round" />
-      {/* Corpo, pescoço recolhido e cabeça */}
       <ellipse cx="50" cy="27" rx="17" ry="6" fill="#ffffff" />
       <path d="M62 25Q72 18 76 23" fill="none" stroke="#ffffff" strokeWidth="6" strokeLinecap="round" />
       <circle cx="77" cy="22" r="4" fill="#ffffff" />
       <circle cx="78.5" cy="21" r="0.9" fill="#2b2420" />
       <path d="M80 22.5L95 25" stroke="#f2b705" strokeWidth="2.2" strokeLinecap="round" />
-      {/* Asa da frente */}
       <path d={ASA_CIMA} fill="#ffffff" stroke="#e3ecef" strokeWidth="0.8">
         {animar && (
           <animate attributeName="d" dur="0.9s" begin={inicio} repeatCount="indefinite"
@@ -61,7 +51,6 @@ export function Tesourao({ animar, className, atraso = 0 }: Props) {
             keySplines="0.45 0 0.55 1;0.45 0 0.55 1" />
         )}
       </path>
-      {/* Cauda em forma de tesoura */}
       <path d="M58 28L52 42M62 28L68 42" stroke="#2b2b33" strokeWidth="3" strokeLinecap="round" />
       <circle cx="60" cy="21" r="3.2" fill="#2b2b33" />
       <path d="M60 18L60 12" stroke="#5b5b66" strokeWidth="1.6" strokeLinecap="round" />
@@ -74,7 +63,6 @@ export function BemTeVi({ animar, className, atraso = 0 }: Props) {
   const inicio = `${-atraso}s`
   return (
     <svg className={className} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-      {/* Cauda */}
       <g>
         {animar && (
           <animateTransform attributeName="transform" type="rotate" dur="2.4s" begin={inicio} repeatCount="indefinite"
@@ -82,12 +70,9 @@ export function BemTeVi({ animar, className, atraso = 0 }: Props) {
         )}
         <path d="M42 38L60 50L56 54L40 44Z" fill="#7a5a3a" />
       </g>
-      {/* Patinhas */}
       <path d="M28 52L27 60M34 52L35 60M24 60H38" stroke="#3a2a1d" strokeWidth="1.8" strokeLinecap="round" />
-      {/* Corpo: costas marrons, barriga amarela */}
       <ellipse cx="32" cy="40" rx="15" ry="13" fill="#8b6a45" />
       <ellipse cx="27" cy="44" rx="11" ry="10" fill="#ffd400" />
-      {/* Cabeça: boné preto, faixa branca e garganta branca */}
       <g>
         {animar && (
           <animateTransform attributeName="transform" type="rotate" dur="3.4s" begin={inicio} repeatCount="indefinite"
@@ -110,12 +95,9 @@ export function GarcaEmPe({ animar, className }: Omit<Props, 'atraso'>) {
   return (
     <svg className={className} viewBox="0 0 70 110" aria-hidden="true" focusable="false">
       <ellipse cx="34" cy="106" rx="18" ry="3" fill="#000" opacity="0.12" />
-      {/* Pernas compridas */}
       <path d="M30 70L28 104M38 70L40 104M28 104L22 106M40 104L46 106" stroke="#2b2420" strokeWidth="2" strokeLinecap="round" />
-      {/* Corpo */}
       <path d="M18 58Q24 46 42 50Q54 54 52 66Q46 76 30 72Q20 70 18 58Z" fill="#ffffff" stroke="#e3ecef" strokeWidth="1" />
       <path d="M50 64Q58 74 54 80Q50 72 44 70Z" fill="#f1f5f7" />
-      {/* Pescoço e cabeça (movem juntos) */}
       <g>
         {animar && (
           <animateTransform attributeName="transform" type="rotate" dur="6s" repeatCount="indefinite"

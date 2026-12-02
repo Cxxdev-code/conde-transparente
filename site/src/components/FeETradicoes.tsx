@@ -14,18 +14,13 @@ function Pessoa({ cor }: { cor: string }) {
   )
 }
 
-/*
- * "Se Conde fosse uma praça com 100 moradores": cada bonequinho é 1% da população.
- * Passar o mouse (ou focar) numa religião acende só os bonequinhos dela.
- */
-const ATRASO_POR_PESSOA = 22 // ms entre um bonequinho e o próximo na entrada
+/** "Se Conde fosse uma praça com 100 moradores". */
+const ATRASO_POR_PESSOA = 22
 
 function PracaDos100() {
   const ref = useRef<HTMLDivElement>(null)
   const visivel = useVisivel(ref)
   const [destaque, setDestaque] = useState<string | null>(null)
-  // "pronta" = a animação de entrada terminou. A partir daí o realce é imediato,
-  // sem o atraso escalonado da entrada (que chegava a mais de 2 segundos).
   const [pronta, setPronta] = useState(false)
 
   const pessoas = RELIGIOES.flatMap((r) => Array.from({ length: r.pessoas }, () => r))

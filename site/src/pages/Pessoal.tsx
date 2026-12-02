@@ -32,7 +32,6 @@ function opcaoLinha(serie: DadosPessoal[], estreito: boolean): EChartsOption {
   const negativo = lerCor('--cor-negativo')
   const laranja = lerCor('--cor-sol-laranja')
   const amarela = lerCor('--cor-flor-amarela')
-  // Os limites vêm do próprio relatório (RGF); são os mesmos em todos os quadrimestres.
   const { limiteAlerta, limitePrudencial, limiteMaximo } = serie[serie.length - 1]
   const maiorValor = Math.max(...serie.map((p) => p.percentual), limiteMaximo)
   const topoEixo = Math.ceil((maiorValor + 3) / 5) * 5
@@ -40,14 +39,12 @@ function opcaoLinha(serie: DadosPessoal[], estreito: boolean): EChartsOption {
   const linhaLimite = (valor: number, nome: string, cor: string) => ({
     yAxis: valor,
     lineStyle: { color: cor, type: 'dashed' as const, width: 2 },
-    // No celular os nomes dos limites ficam na legenda embaixo do gráfico (em cima da linha, atrapalhavam).
     label: { show: !estreito, formatter: `${nome} ${formatarPercentual(valor)}`, color: cor, fontWeight: 700 as const, position: 'insideEndTop' as const, textBorderWidth: 0 },
   })
 
   return {
     textStyle: { fontFamily: fonte, color: texto },
     grid: { left: 8, right: estreito ? 12 : 24, top: 24, bottom: 8, containLabel: true },
-    // Celular: sem balão ao tocar (os valores estão nos cartões abaixo). Computador: balão preso dentro do gráfico.
     tooltip: {
       show: !estreito,
       confine: true,

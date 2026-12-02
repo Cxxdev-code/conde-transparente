@@ -24,16 +24,6 @@ import br.conde.transparente.fixture.PessoalLrfFixture;
 import br.conde.transparente.model.PessoalLrfEntity;
 import br.conde.transparente.repository.PessoalLrfRepository;
 
-/**
- * Teste de UNIDADE do PessoalService.
- *
- * Atenção à RN14: sem ano, esta rota devolve a série INTEIRA (e não o ano mais recente).
- *
- * Estrutura de cada teste (padrão Given / When / Then):
- *   given -> prepara o cenário (o que os mocks vão responder)
- *   when  -> chama o método que está sendo testado
- *   then  -> confere o resultado e as interações
- */
 @ExtendWith(MockitoExtension.class)
 class PessoalServiceTest {
 

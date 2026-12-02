@@ -24,30 +24,15 @@ import br.conde.transparente.fixture.ReceitaPorOrigemFixture;
 import br.conde.transparente.model.ReceitaPorOrigemEntity;
 import br.conde.transparente.repository.ReceitaPorOrigemRepository;
 
-/**
- * Teste de UNIDADE do ReceitasOrigemService.
- *
- * - Não sobe o Spring e não usa banco: roda em milissegundos.
- * - O repository e o AnoService são mocks: nós decidimos o que eles respondem.
- * - As entidades são REAIS, criadas pela ReceitaPorOrigemFixture.
- *
- * Estrutura de cada teste (padrão Given / When / Then):
- *   given -> prepara o cenário (o que os mocks vão responder)
- *   when  -> chama o método que está sendo testado
- *   then  -> confere o resultado e as interações
- */
-@ExtendWith(MockitoExtension.class) // Liga o Mockito no JUnit 5: ele cria os @Mock e o @InjectMocks.
+@ExtendWith(MockitoExtension.class)
 class ReceitasOrigemServiceTest {
 
-    // Dublê do repository da view receita_por_origem.
     @Mock
     private ReceitaPorOrigemRepository receitaPorOrigemRepository;
 
-    // Dublê do service que decide o ano (a regra dele é testada no AnoServiceTest).
     @Mock
     private AnoService anoService;
 
-    // Objeto REAL do service, com os dois mocks acima injetados pelo construtor.
     @InjectMocks
     private ReceitasOrigemService receitasOrigemService;
 
@@ -89,7 +74,7 @@ class ReceitasOrigemServiceTest {
             // when
             ReceitasResponse resultado = receitasOrigemService.buscarReceitasPorOrigem(2025);
 
-            // then: isEqualByComparingTo ignora a escala do BigDecimal (137647524.65 == 137647524.650)
+            // then
             assertThat(resultado.total()).isEqualByComparingTo("137647524.65");
         }
 
@@ -114,7 +99,7 @@ class ReceitasOrigemServiceTest {
         @Test
         @DisplayName("sem ano: usa o ano que o AnoService escolheu")
         void deveUsarAnoResolvidoQuandoAnoNaoInformado() {
-            // given: o AnoService decide que o ano mais recente é 2026
+            // given
             when(anoService.resolverAno(null)).thenReturn(2026);
             when(receitaPorOrigemRepository.findByAnoOrderByOrdem(2026))
                     .thenReturn(ReceitaPorOrigemFixture.origensDoAno(2026));
@@ -134,7 +119,7 @@ class ReceitasOrigemServiceTest {
             when(anoService.resolverAno(1990))
                     .thenThrow(new RecursoNaoEncontradoException("Não há dados para o ano 1990"));
 
-            // when + then (a exceção acontece durante a chamada, então os dois andam juntos)
+            // when + then
             assertThatThrownBy(() -> receitasOrigemService.buscarReceitasPorOrigem(1990))
                     .isInstanceOf(RecursoNaoEncontradoException.class)
                     .hasMessage("Não há dados para o ano 1990");

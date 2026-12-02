@@ -22,9 +22,6 @@ import br.conde.transparente.dto.PessoalResponse;
 import br.conde.transparente.exception.RecursoNaoEncontradoException;
 import br.conde.transparente.service.PessoalService;
 
-/**
- * Teste da CAMADA WEB do PessoalController. A resposta é uma LISTA (JSON começa com "[").
- */
 @WebMvcTest(PessoalController.class)
 class PessoalControllerTest {
 
@@ -52,7 +49,7 @@ class PessoalControllerTest {
                     umQuadrimestre(2023, 1, "59.40", "Acima do limite máximo"),
                     umQuadrimestre(2025, 3, "55.12", "Acima do limite máximo")));
 
-            // when + then: "$[0]" = primeiro item da lista
+            // when + then
             mockMvc.perform(get("/api/pessoal"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$", hasSize(2)))
@@ -61,7 +58,6 @@ class PessoalControllerTest {
                     .andExpect(jsonPath("$[0].percentual").value(59.40))
                     .andExpect(jsonPath("$[0].limiteMaximo").value(54.00))
                     .andExpect(jsonPath("$[0].situacao").value("Acima do limite máximo"))
-                    // O id da view não vai para o JSON.
                     .andExpect(jsonPath("$[0].id").doesNotExist());
             verify(pessoalService).buscarPessoal(null);
         }

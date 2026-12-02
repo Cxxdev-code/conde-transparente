@@ -27,17 +27,6 @@ import br.conde.transparente.dto.OrigemReceitaResponse;
 import br.conde.transparente.dto.ReceitasResponse;
 import br.conde.transparente.exception.RecursoNaoEncontradoException;
 
-/**
- * Teste de UNIDADE do FluxoService.
- *
- * Aqui os mocks são os OUTROS SERVICES (CT-10 e CT-11), e eles devolvem DTOs prontos.
- * Por isso não precisa de fixture de entidade: os DTOs são criados com "new".
- *
- * Estrutura de cada teste (padrão Given / When / Then):
- *   given -> prepara o cenário (o que os mocks vão responder)
- *   when  -> chama o método que está sendo testado
- *   then  -> confere o resultado e as interações
- */
 @ExtendWith(MockitoExtension.class)
 class FluxoServiceTest {
 
@@ -50,7 +39,6 @@ class FluxoServiceTest {
     @InjectMocks
     private FluxoService fluxoService;
 
-    // Receita de 100: União 70 + Tributos 30.
     private ReceitasResponse receitasDe100(Integer ano) {
         return new ReceitasResponse(ano, new BigDecimal("100"), List.of(
                 new OrigemReceitaResponse("Transferências da União", new BigDecimal("70"), new BigDecimal("70")),
@@ -58,7 +46,6 @@ class FluxoServiceTest {
                         new BigDecimal("30"), new BigDecimal("30"))));
     }
 
-    // Despesa com Educação e Saúde, somando o total informado.
     private DespesasPorAreaResponse despesas(Integer ano, String educacao, String saude) {
         BigDecimal e = new BigDecimal(educacao);
         BigDecimal s = new BigDecimal(saude);
@@ -84,7 +71,7 @@ class FluxoServiceTest {
         @Test
         @DisplayName("monta as 3 colunas: origens → prefeitura → áreas (RN11)")
         void deveMontarAsTresColunas() {
-            // given: receita 100 e despesa 100 (empate)
+            // given
             when(receitasOrigemService.buscarReceitasPorOrigem(2025)).thenReturn(receitasDe100(2025));
             when(despesaPorAreaService.buscarDespesasPorArea(2025)).thenReturn(despesas(2025, "60", "40"));
 
@@ -103,7 +90,7 @@ class FluxoServiceTest {
         @Test
         @DisplayName("déficit: cria a origem 'deficit' com a diferença (RN12)")
         void deveCriarDeficitQuandoDespesaMaiorQueReceita() {
-            // given: receita 100, despesa 130 → déficit de 30
+            // given
             when(receitasOrigemService.buscarReceitasPorOrigem(2025)).thenReturn(receitasDe100(2025));
             when(despesaPorAreaService.buscarDespesasPorArea(2025)).thenReturn(despesas(2025, "80", "50"));
 
@@ -120,7 +107,7 @@ class FluxoServiceTest {
         @Test
         @DisplayName("superávit: cria o destino 'superavit' com a diferença (RN12)")
         void deveCriarSuperavitQuandoReceitaMaiorQueDespesa() {
-            // given: receita 100, despesa 90 → sobra de 10
+            // given
             when(receitasOrigemService.buscarReceitasPorOrigem(2025)).thenReturn(receitasDe100(2025));
             when(despesaPorAreaService.buscarDespesasPorArea(2025)).thenReturn(despesas(2025, "50", "40"));
 
@@ -153,7 +140,7 @@ class FluxoServiceTest {
         @Test
         @DisplayName("valor zero: a área não vira nó nem ligação (RN13)")
         void deveIgnorarAreaComValorZero() {
-            // given: Saúde com 0
+            // given
             when(receitasOrigemService.buscarReceitasPorOrigem(2025)).thenReturn(receitasDe100(2025));
             when(despesaPorAreaService.buscarDespesasPorArea(2025)).thenReturn(despesas(2025, "100", "0"));
 
@@ -168,7 +155,7 @@ class FluxoServiceTest {
         @Test
         @DisplayName("sem ano: as despesas usam o ano que veio das receitas")
         void deveUsarOMesmoAnoNasDuasPontas() {
-            // given: o service de receitas resolve null para 2026
+            // given
             when(receitasOrigemService.buscarReceitasPorOrigem(null)).thenReturn(receitasDe100(2026));
             when(despesaPorAreaService.buscarDespesasPorArea(2026)).thenReturn(despesas(2026, "60", "40"));
 

@@ -29,14 +29,12 @@ public class DespesaPorSubareaService {
         List<DespesaPorSubareaEntity> subareas =
                 despesaPorSubareaRepository.findByAnoAndCodFuncaoOrderByValorDesc(anoConsultado, codFuncao);
 
-        // RN10: área que não existe naquele ano.
         if (subareas.isEmpty()) {
             throw new RecursoNaoEncontradoException(
                     "Não há despesas da área " + codFuncao + " em " + anoConsultado);
         }
 
         BigDecimal total = somarValores(subareas);
-        // O nome da área é igual em todas as linhas: basta pegar da primeira.
         String area = subareas.get(0).getArea();
 
         return new SubareasResponse(anoConsultado, codFuncao, area, total, converterParaSubareas(subareas, total));
@@ -55,7 +53,6 @@ public class DespesaPorSubareaService {
         return resposta;
     }
 
-    // RN8: percentual em relação ao total DA ÁREA, com 2 casas.
     private BigDecimal calcularPercentual(BigDecimal valor, BigDecimal total) {
         if (total.signum() == 0) {
             return BigDecimal.ZERO;

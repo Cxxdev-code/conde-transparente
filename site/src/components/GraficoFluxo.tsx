@@ -9,11 +9,7 @@ import Grafico from './Grafico.tsx'
 
 const OUTRAS = 'area-outras'
 
-/*
- * Com 14 áreas, as menores viram fios finíssimos e os nomes se atropelam.
- * Só NO GRÁFICO, as áreas abaixo deste percentual da despesa são somadas em "Outras áreas"
- * (o tooltip e a legenda dizem quais são). A página Despesas mostra todas, uma por uma.
- */
+/** Percentual mínimo da despesa para uma área aparecer sozinha no gráfico. */
 const MINIMO_DESKTOP = 0.02
 const MINIMO_CELULAR = 0.04
 
@@ -42,7 +38,6 @@ function montarFluxo(fluxo: Fluxo, minimo: number) {
       .filter((l) => l.origem === 'prefeitura' && l.destino.startsWith('area-') && l.valor / fluxo.despesa < minimo)
       .map((l) => l.destino),
   )
-  // Agrupar só compensa se juntar pelo menos 2 áreas.
   if (pequenas.size < 2) pequenas.clear()
 
   const nomesPequenas = fluxo.nos.filter((n) => pequenas.has(n.id)).map((n) => n.nome)
@@ -54,13 +49,11 @@ function montarFluxo(fluxo: Fluxo, minimo: number) {
     else ligacoes.push({ source: l.origem, target: l.destino, value: l.valor })
   }
   if (somaOutras > 0) {
-    // "Outras áreas" fica antes do superávit, no fim da coluna das áreas.
     const posicao = basicos.findIndex((n) => n.id === 'superavit')
     basicos.splice(posicao === -1 ? basicos.length : posicao, 0, { id: OUTRAS, nome: `Outras ${nomesPequenas.length} áreas` })
     ligacoes.push({ source: 'prefeitura', target: OUTRAS, value: somaOutras })
   }
 
-  // Valor de cada nó = o que sai dele (lado da entrada) ou o que chega nele (lado da saída).
   const nos: No[] = basicos.map((n, i) => {
     const sai = ligacoes.filter((l) => l.source === n.id).reduce((s, l) => s + l.value, 0)
     const chega = ligacoes.filter((l) => l.target === n.id).reduce((s, l) => s + l.value, 0)
@@ -76,7 +69,6 @@ function opcaoSankey({ nos, ligacoes, nomesPequenas }: Montado, estreito: boolea
   const texto = lerCor('--cor-texto')
   const fonte = lerCor('--fonte-base')
   const nomePorId = new Map(nos.map((n) => [n.id, n.nome]))
-  // No celular, os nomes ficam na legenda embaixo: o gráfico usa a largura toda e não tem toque.
   const margem = estreito ? 6 : 196
 
   return {
@@ -109,9 +101,9 @@ function opcaoSankey({ nos, ligacoes, nomesPequenas }: Montado, estreito: boolea
         nodeWidth: estreito ? 12 : 18,
         nodeGap: estreito ? 8 : 24,
         nodeAlign: 'justify',
-        layoutIterations: 0, // mantém a ordem da API (origens 1 a 5; áreas da maior para a menor)
+        layoutIterations: 0,
         draggable: false,
-        silent: estreito, // celular: nada para tocar
+        silent: estreito,
         emphasis: { focus: 'adjacency' },
         data: nos.map((n) => ({ name: n.id, itemStyle: { color: lerCor(n.cor), borderWidth: 0 } })),
         links: ligacoes,
@@ -125,14 +117,11 @@ function opcaoSankey({ nos, ligacoes, nomesPequenas }: Montado, estreito: boolea
           textBorderWidth: 0,
           width: margem - 14,
           overflow: 'break',
-          // Nome em cima, valor embaixo. O trecho entre parênteses sai só do rótulo, para caber;
-          // o tooltip e a página Receitas mostram o nome oficial completo.
           formatter: (p) => {
             const nome = (nomePorId.get((p as { name: string }).name) ?? '').replace(/\s*\(.*\)$/, '')
             return `${nome}\n${formatarMoedaCompacta(Number((p as { value: number }).value))}`
           },
         },
-        // Origens: nome à esquerda. Prefeitura: nome em cima (também no celular). Áreas: nome à direita.
         levels: [
           { depth: 0, label: { position: 'left' } },
           { depth: 1, label: { show: true, position: 'top', width: 220, overflow: 'none', fontSize: estreito ? 11 : 12 } },
@@ -176,7 +165,6 @@ export default function GraficoFluxo({ fluxo }: { fluxo: Fluxo }) {
   const tema = useTema()
   const estreito = useTelaEstreita()
   const montado = useMemo(() => montarFluxo(fluxo, estreito ? MINIMO_CELULAR : MINIMO_DESKTOP), [fluxo, estreito])
-  // tema entra nas dependências: as cores são relidas do CSS quando o site troca de dia para noite.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const option = useMemo(() => opcaoSankey(montado, estreito), [montado, estreito, tema])
 

@@ -17,26 +17,18 @@ import Sol from './cenario/Sol.tsx'
 
 export const FONTE = 'Fonte: Tesouro Nacional — SICONFI (RREO Anexos 1 e 2, RGF Anexo 1), dados declarados pela Prefeitura de Conde-BA'
 
-/*
- * Moldura do site: céu no topo, coqueiros nas laterais e praia no rodapé.
- * O conteúdo fica num "papel" no centro, sem nada por cima dos números.
- * O botão do canto troca dia e noite. Elementos com a classe
- * "so-dia" ou "so-noite" aparecem só no tema correspondente (regra no CSS).
- */
+/** Moldura do site. */
 export default function Layout() {
   const animar = !useMovimentoReduzido()
   const tema = useTema()
   useRolagem()
   useContadorVisitas()
 
-  // Ao trocar de página, começa do topo. Só olha o caminho (/conde, /receitas...):
-  // trocar o ano (?ano=) na mesma página não deve fazer a tela pular.
   const { pathname } = useLocation()
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
   }, [pathname])
 
-  // Mantém o ano escolhido ao navegar entre páginas.
   const [params] = useSearchParams()
   const ano = params.get('ano')
   const sufixo = ano ? `?ano=${encodeURIComponent(ano)}` : ''
@@ -62,10 +54,6 @@ export default function Layout() {
           <Morcego animar={animar} className="voo voo--ceu-2 voo--morcego so-noite" atraso={0.15} />
         </div>
 
-        {/*
-          Sol de dia, lua de noite. Easter egg: clicar no sol/lua também troca o tema,
-          sem nada que indique isso. Teclado e leitor de tela usam o botão do canto.
-        */}
         <div className="astro" aria-hidden="true" onClick={trocarTema}>
           {tema === 'dia' ? <Sol animar={animar} className="astro__desenho" /> : <Lua animar={animar} className="astro__desenho" />}
         </div>
@@ -95,7 +83,6 @@ export default function Layout() {
       </main>
 
       <footer className="praia">
-        {/* Horizonte: aves e barcos de dia; coruja, vagalumes e o reflexo da lua de noite */}
         <div className="praia__horizonte" aria-hidden="true">
           <Estrelas className="estrelas so-noite" />
           <GarcaVoando animar={animar} className="voo voo--1 so-dia" />
@@ -131,7 +118,6 @@ export default function Layout() {
           </div>
 
           <div className="praia__cena" aria-hidden="true">
-            {/* Dia: gente na praia */}
             <GarcaEmPe animar={animar} className="praia__garca so-dia" />
             <Boi animar={animar} className="praia__boi so-dia" />
             <GuardaSol animar={animar} className="praia__guarda-sol praia__guarda-sol--1 so-dia" acao="coco"
@@ -144,7 +130,6 @@ export default function Layout() {
             <EnfeitesDaAreia animar={animar} className="praia__enfeites" />
             <BemTeVi animar={animar} className="praia__bem-te-vi so-dia" />
 
-            {/* Noite: praia vazia, tartarugas indo para o mar e vagalumes */}
             <Tartaruga animar={animar} className="tartaruga tartaruga--mae so-noite" />
             {[0, 1, 2, 3, 4].map((i) => (
               <div key={i} className="filhote so-noite" style={{ '--i': i } as React.CSSProperties}>
@@ -158,7 +143,6 @@ export default function Layout() {
 
       <PassagensNoCeu animar={animar} />
 
-      {/* Atalho fixo no canto da tela: mesmo efeito de clicar no sol/lua */}
       <button type="button" className="botao-tema" onClick={trocarTema}
         aria-label={tema === 'dia' ? 'Mudar o site para o modo noite' : 'Mudar o site para o modo dia'}>
         <span aria-hidden="true">{tema === 'dia' ? '🌙' : '☀️'}</span>

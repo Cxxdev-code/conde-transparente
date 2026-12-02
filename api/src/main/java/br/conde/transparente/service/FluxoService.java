@@ -15,12 +15,7 @@ import br.conde.transparente.dto.OrigemReceitaResponse;
 import br.conde.transparente.dto.ReceitasResponse;
 import lombok.RequiredArgsConstructor;
 
-/**
- * Monta os dados do gráfico Sankey: origens → prefeitura → áreas (RN11).
- *
- * Não acessa repository: reaproveita o que o CT-10 (receitas) e o CT-11 (despesas)
- * já calculam. Um service chamando outro é permitido (R1.2).
- */
+/** Monta os dados do gráfico Sankey. */
 @Service
 @RequiredArgsConstructor
 public class FluxoService {
@@ -34,7 +29,6 @@ public class FluxoService {
 
     public FluxoResponse montarFluxo(Integer ano) {
         ReceitasResponse receitas = receitasOrigemService.buscarReceitasPorOrigem(ano);
-        // Usa o ano já resolvido, para as duas pontas falarem do mesmo ano.
         DespesasPorAreaResponse despesas = despesaPorAreaService.buscarDespesasPorArea(receitas.ano());
 
         BigDecimal saldo = receitas.total().subtract(despesas.total());
@@ -50,19 +44,17 @@ public class FluxoService {
         return new FluxoResponse(receitas.ano(), receitas.total(), despesas.total(), saldo, nos, ligacoes);
     }
 
-    // Coluna da esquerda: cada origem de receita entra na prefeitura.
     private void adicionarOrigens(ReceitasResponse receitas, List<NoResponse> nos, List<LigacaoResponse> ligacoes) {
         int posicao = 1;
         for (OrigemReceitaResponse origem : receitas.origens()) {
             String id = "origem-" + posicao++;
-            if (temValor(origem.valor())) { // RN13: ligação com valor zero não entra
+            if (temValor(origem.valor())) {
                 nos.add(new NoResponse(id, origem.origem()));
                 ligacoes.add(new LigacaoResponse(id, PREFEITURA, origem.valor()));
             }
         }
     }
 
-    // Coluna da direita: a prefeitura paga cada área.
     private void adicionarAreas(DespesasPorAreaResponse despesas, List<NoResponse> nos, List<LigacaoResponse> ligacoes) {
         for (AreaDespesaResponse area : despesas.areas()) {
             String id = "area-" + area.codFuncao();
@@ -73,12 +65,7 @@ public class FluxoService {
         }
     }
 
-    /*
-     * RN12: no Sankey, o que entra na prefeitura tem que ser igual ao que sai.
-     * - gastou mais do que arrecadou → entra um nó "deficit" com a diferença;
-     * - arrecadou mais do que gastou → sai um nó "superavit" com a diferença;
-     * - empate → nenhum dos dois.
-     */
+    /** No Sankey, o que entra na prefeitura tem que ser igual ao que sai (RN12). */
     private void adicionarBalanco(BigDecimal saldo, List<NoResponse> nos, List<LigacaoResponse> ligacoes) {
         if (saldo.signum() < 0) {
             nos.add(new NoResponse(DEFICIT, "Gasto acima da receita"));

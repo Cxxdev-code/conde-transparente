@@ -1,13 +1,8 @@
-/*
- * Faixa de mar com duas camadas de ondas andando em velocidades diferentes.
- * O desenho tem o dobro da largura e se repete a cada 480px, então o
- * deslocamento de -480 volta ao início sem "pulo".
- */
+/** Faixa de mar com duas camadas de ondas andando em velocidades diferentes. */
 
 const LARGURA = 2880
 const COMPRIMENTO = 240
 
-// Linha de cima da onda (usada para a espuma) e a mesma linha fechada até o fundo (água).
 function onda(base: number, altura: number) {
   let linha = `M0 ${base}`
   for (let x = 0; x < LARGURA; x += COMPRIMENTO) {

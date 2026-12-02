@@ -1,11 +1,6 @@
-/* =========================================================================
-   MODO NOITE — ativado pelo botão do canto (html[data-tema="noite"])
-   ========================================================================= */
-
-/* Botão fixo no canto inferior esquerdo para trocar dia/noite */
 .botao-tema {
   position: fixed;
-  left: 18px; /* à esquerda: o canto direito é do selo da Netlify */
+  left: 18px;
   bottom: 18px;
   z-index: 6;
   display: inline-flex;
@@ -78,7 +73,6 @@ html[data-tema='noite'] .so-dia { display: none !important; }
 [data-tema='noite'] .praia__enfeites,
 [data-tema='noite'] .barco { filter: brightness(0.55) saturate(0.8); }
 
-/* Céu de fundo à noite: noite estrelada, noite de chuva e madrugada roxa */
 [data-tema='noite'] .ceu-fundo__dia { background: linear-gradient(180deg, #071224 0%, #13254a 55%, #0f1a2e 100%); }
 [data-tema='noite'] .ceu-fundo__chuva { background: linear-gradient(180deg, #05080f 0%, #1b2333 60%, #10182a 100%); }
 [data-tema='noite'] .ceu-fundo__tarde { background: linear-gradient(180deg, #2a1b4a 0%, #3d2a5c 45%, #0f1a2e 100%); }
@@ -142,7 +136,6 @@ html[data-tema='noite'] .so-dia { display: none !important; }
 .voo--morcego { width: 40px; }
 .voo--coruja { top: 30px; width: 74px; animation-duration: 40s; animation-delay: -12s; }
 
-/* Tartarugas: a mãe sobe devagar; os filhotes correm para o mar */
 .tartaruga--mae { position: absolute; left: 24%; bottom: 40px; width: 74px; animation: rastejar 16s ease-in-out infinite alternate; }
 @keyframes rastejar { from { transform: translateY(0) rotate(-8deg); } to { transform: translateY(-70px) rotate(6deg); } }
 .filhote {

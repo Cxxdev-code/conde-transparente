@@ -24,9 +24,6 @@ import br.conde.transparente.dto.NoResponse;
 import br.conde.transparente.exception.RecursoNaoEncontradoException;
 import br.conde.transparente.service.FluxoService;
 
-/**
- * Teste da CAMADA WEB do FluxoController.
- */
 @WebMvcTest(FluxoController.class)
 class FluxoControllerTest {
 
