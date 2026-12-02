@@ -35,5 +35,63 @@ export interface ErroResposta {
   caminho: string
 }
 
-// TODO (endpoints futuros): tipos de /api/despesas-por-area, /api/despesas-por-area/{codFuncao}/subareas,
-// /api/fluxo (nós e links do Sankey) e /api/pessoal.
+export interface AreaDespesa {
+  codFuncao: number
+  area: string
+  valor: number
+  percentual: number
+}
+
+export interface DespesasPorArea {
+  ano: number
+  total: number
+  areas: AreaDespesa[]
+}
+
+export interface SubareaDespesa {
+  subarea: string
+  valor: number
+  /** Percentual em relação ao total da área (não da prefeitura). */
+  percentual: number
+}
+
+export interface Subareas {
+  ano: number
+  codFuncao: number
+  area: string
+  total: number
+  subareas: SubareaDespesa[]
+}
+
+/** Nó do Sankey: "origem-N", "prefeitura", "area-COD", "deficit" ou "superavit". */
+export interface NoFluxo {
+  id: string
+  nome: string
+}
+
+export interface LigacaoFluxo {
+  origem: string
+  destino: string
+  valor: number
+}
+
+export interface Fluxo {
+  ano: number
+  receita: number
+  despesa: number
+  saldo: number
+  nos: NoFluxo[]
+  ligacoes: LigacaoFluxo[]
+}
+
+export interface Pessoal {
+  ano: number
+  quadrimestre: number
+  rclAjustada: number
+  despesaPessoal: number
+  percentual: number
+  limiteAlerta: number
+  limitePrudencial: number
+  limiteMaximo: number
+  situacao: string
+}

@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
-import { buscarReceitas, buscarResumo } from '../api/cliente.ts'
+import { buscarFluxo, buscarReceitas, buscarResumo } from '../api/cliente.ts'
 import type { Resumo } from '../api/tipos.ts'
 import { Link } from 'react-router-dom'
 import { Carregando, Erro } from '../components/Estado.tsx'
+import GraficoFluxo from '../components/GraficoFluxo.tsx'
 import { IconeBalanca, IconeEntrada, IconeOnda, IconePessoas, IconeSaida } from '../components/Icones.tsx'
 import ListaOrigens from '../components/ListaOrigens.tsx'
 import NumeroAnimado from '../components/NumeroAnimado.tsx'
@@ -10,7 +11,7 @@ import Revelar from '../components/Revelar.tsx'
 import SeletorAno from '../components/SeletorAno.tsx'
 import { useAnoSelecionado } from '../hooks/useAnoSelecionado.ts'
 import { useApi } from '../hooks/useApi.ts'
-import { formatarMoedaCompacta, formatarPercentual } from '../utils/formatar.ts'
+import { formatarMoeda, formatarMoedaCompacta, formatarPercentual } from '../utils/formatar.ts'
 
 // Limites da LRF para o gasto com pessoal do Executivo municipal (% da Receita Corrente Líquida).
 const LIMITE_MAXIMO = 54
@@ -87,30 +88,11 @@ function CartoesDoResumo({ r }: { r: Resumo }) {
   )
 }
 
-function PreviaDoFluxo() {
-  return (
-    <div className="em-breve">
-      <svg viewBox="0 0 420 150" aria-hidden="true" focusable="false">
-        {[30, 75, 120].map((y, i) => (
-          <path key={y} className="fluxo" d={`M20 ${y}C140 ${y} 140 75 210 75`} fill="none"
-            stroke={`var(--cor-grafico-${i + 1})`} strokeWidth={14 - i * 3} strokeLinecap="round" style={{ animationDelay: `${-i * 0.4}s` }} />
-        ))}
-        {[25, 60, 95, 130].map((y, i) => (
-          <path key={y} className="fluxo" d={`M210 75C280 75 280 ${y} 400 ${y}`} fill="none"
-            stroke={`var(--cor-grafico-${i + 2})`} strokeWidth={12 - i * 2} strokeLinecap="round" style={{ animationDelay: `${-i * 0.3}s` }} />
-        ))}
-        <circle cx="210" cy="75" r="16" fill="var(--cor-primaria)" />
-      </svg>
-      <strong>Em breve: o caminho do dinheiro</strong>
-      <span>Um gráfico mostrando cada real saindo da origem e chegando na área onde foi gasto.</span>
-    </div>
-  )
-}
-
 export default function Inicio() {
   const { anos, ano, definirAno } = useAnoSelecionado()
   const resumo = useApi(ano ? () => buscarResumo(ano) : null, [ano])
   const receitas = useApi(ano ? () => buscarReceitas(ano) : null, [ano])
+  const fluxo = useApi(ano ? () => buscarFluxo(ano) : null, [ano])
 
   if (anos.erro) return <Erro erro={anos.erro} />
   if (anos.carregando || !anos.dados) return <Carregando />
@@ -155,9 +137,38 @@ export default function Inicio() {
         )}
       </section>
 
-      <Revelar className="secao">
-        <PreviaDoFluxo />
-      </Revelar>
+      <section className="secao" aria-labelledby="titulo-fluxo">
+        <Revelar>
+          <h2 id="titulo-fluxo" className="secao__titulo">
+            <span className="cartao__icone" style={{ '--cor-cartao': 'var(--cor-sol-laranja)' } as React.CSSProperties}><IconeSaida /></span>
+            O caminho do dinheiro
+          </h2>
+        </Revelar>
+        <p className="texto-apoio">
+          Cada faixa é dinheiro: à esquerda, de onde ele veio; no meio, a prefeitura; à direita, a área onde foi gasto.
+          Passe o dedo ou o mouse numa faixa para ver o valor.
+        </p>
+        {fluxo.erro && <Erro erro={fluxo.erro} />}
+        {fluxo.carregando && !fluxo.dados && <Carregando />}
+        {fluxo.dados && (
+          <>
+            <Revelar className="painel">
+              <GraficoFluxo fluxo={fluxo.dados} />
+            </Revelar>
+            {fluxo.dados.saldo !== 0 && (
+              <p className="texto-apoio">
+                {fluxo.dados.saldo < 0
+                  ? <>Em {fluxo.dados.ano}, a prefeitura gastou <strong>{formatarMoeda(-fluxo.dados.saldo)}</strong> a mais do que recebeu no ano. Essa diferença aparece como <strong>“Gasto acima da receita”</strong>.</>
+                  : <>Em {fluxo.dados.ano}, sobraram <strong>{formatarMoeda(fluxo.dados.saldo)}</strong>. Essa diferença aparece como <strong>“Sobra do ano”</strong>.</>}
+              </p>
+            )}
+            <p className="links-secao">
+              <Link to={`/despesas?ano=${fluxo.dados.ano}`}>Ver todas as áreas de despesa →</Link>
+              <Link to={`/receitas?ano=${fluxo.dados.ano}`}>Ver as receitas em detalhe →</Link>
+            </p>
+          </>
+        )}
+      </section>
 
       <Revelar className="secao">
         <Link to="/conde" className="convite">

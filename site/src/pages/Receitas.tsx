@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import type { EChartsOption } from 'echarts'
 import { buscarReceitas } from '../api/cliente.ts'
 import type { Receitas as DadosReceitas } from '../api/tipos.ts'
@@ -10,10 +10,11 @@ import Revelar from '../components/Revelar.tsx'
 import SeletorAno from '../components/SeletorAno.tsx'
 import { useAnoSelecionado } from '../hooks/useAnoSelecionado.ts'
 import { useApi } from '../hooks/useApi.ts'
+import { useTelaEstreita } from '../hooks/useTelaEstreita.ts'
 import { useTema, type Tema } from '../hooks/useTema.ts'
+import { lerCor } from '../utils/cores.ts'
 import { formatarMoeda, formatarMoedaCompacta, formatarPercentual } from '../utils/formatar.ts'
 
-const lerCor = (nome: string) => getComputedStyle(document.documentElement).getPropertyValue(nome).trim()
 
 // Celular: os nomes vão para cima de cada barra, para as barras usarem a largura toda.
 function opcaoBarras(dados: DadosReceitas, tema: Tema, estreito: boolean): EChartsOption {
@@ -83,20 +84,6 @@ function opcaoBarras(dados: DadosReceitas, tema: Tema, estreito: boolean): EChar
       },
     ],
   }
-}
-
-const CONSULTA_ESTREITA = '(max-width: 640px)'
-
-/** true em telas de celular; acompanha quando a pessoa gira o aparelho. */
-function useTelaEstreita(): boolean {
-  const [estreito, setEstreito] = useState(() => window.matchMedia(CONSULTA_ESTREITA).matches)
-  useEffect(() => {
-    const media = window.matchMedia(CONSULTA_ESTREITA)
-    const aoMudar = () => setEstreito(media.matches)
-    media.addEventListener('change', aoMudar)
-    return () => media.removeEventListener('change', aoMudar)
-  }, [])
-  return estreito
 }
 
 export default function Receitas() {

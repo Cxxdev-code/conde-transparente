@@ -1,4 +1,4 @@
-import type { Anos, ErroResposta, Receitas, Resumo } from './tipos.ts'
+import type { Anos, DespesasPorArea, ErroResposta, Fluxo, Pessoal, Receitas, Resumo, Subareas } from './tipos.ts'
 
 /** Erro lançado quando a API responde com status fora de 2xx. */
 export class ErroApi extends Error {
@@ -81,9 +81,12 @@ export const buscarResumo = (ano?: number) => get<Resumo>('/api/resumo', { ano }
 
 export const buscarReceitas = (ano?: number) => get<Receitas>('/api/receitas', { ano })
 
-// TODO (endpoints futuros, ainda não implementados):
-// export const buscarDespesasPorArea = (ano?: number) => get<DespesaPorArea[]>('/api/despesas-por-area', { ano })
-// export const buscarSubareas = (codFuncao: string, ano?: number) =>
-//   get<Subarea[]>(`/api/despesas-por-area/${codFuncao}/subareas`, { ano })
-// export const buscarFluxo = (ano?: number) => get<Fluxo>('/api/fluxo', { ano })
-// export const buscarPessoal = (ano?: number) => get<Pessoal>('/api/pessoal', { ano })
+export const buscarDespesasPorArea = (ano?: number) => get<DespesasPorArea>('/api/despesas-por-area', { ano })
+
+export const buscarSubareas = (codFuncao: number, ano?: number) =>
+  get<Subareas>(`/api/despesas-por-area/${codFuncao}/subareas`, { ano })
+
+export const buscarFluxo = (ano?: number) => get<Fluxo>('/api/fluxo', { ano })
+
+/** Sem ano: a série histórica inteira (todos os quadrimestres). */
+export const buscarPessoal = (ano?: number) => get<Pessoal[]>('/api/pessoal', { ano })

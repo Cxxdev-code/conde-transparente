@@ -15,7 +15,7 @@ import { Coruja, Estrelas, Lua, Morcego, Tartaruga, Vagalumes } from './cenario/
 import Ondas from './cenario/Ondas.tsx'
 import Sol from './cenario/Sol.tsx'
 
-export const FONTE = 'Fonte: Tesouro Nacional — SICONFI (RREO e RGF), dados declarados pela Prefeitura de Conde-BA'
+export const FONTE = 'Fonte: Tesouro Nacional — SICONFI (RREO Anexos 1 e 2, RGF Anexo 1), dados declarados pela Prefeitura de Conde-BA'
 
 /*
  * Moldura do site: céu no topo, coqueiros nas laterais e praia no rodapé.
@@ -78,6 +78,8 @@ export default function Layout() {
           <nav aria-label="Principal" className="menu">
             <NavLink to={`/${sufixo}`} end>Início</NavLink>
             <NavLink to={`/receitas${sufixo}`}>Receitas</NavLink>
+            <NavLink to={`/despesas${sufixo}`}>Despesas</NavLink>
+            <NavLink to="/pessoal">Pessoal</NavLink>
             <NavLink to="/conde">Conheça Conde</NavLink>
             <NavLink to="/sobre">Sobre os dados</NavLink>
           </nav>
