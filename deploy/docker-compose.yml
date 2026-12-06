@@ -51,6 +51,7 @@ services:
     volumes:
       - ../site/dist:/srv:ro
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - /opt/sites:/srv-sites:ro   # outros sites da VPS (ex.: BookVerse)
       - dados-caddy:/data      # certificados HTTPS (não podem se perder a cada reinício)
       - config-caddy:/config
 
