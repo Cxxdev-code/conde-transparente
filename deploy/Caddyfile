@@ -25,3 +25,6 @@
 		file_server
 	}
 }
+
+# Outros sites hospedados na mesma VPS: cada um em /opt/sites/<nome>/site.caddy
+import /srv-sites/*/site.caddy
